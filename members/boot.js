@@ -419,6 +419,16 @@
     if (/hot topics|user reviews|review|opinion/.test(t)) return 'talk';
     return 'tut';
   }
+  /* the old "Tutorial Tuesday" cover graphics, used on many posts: never shown, the post gets the plain tile (or its own first photograph) */
+  var BLOG_COVERS = ['31d9b40d17887059721325b0ac213b88.jpg', '258d7d8b-b54f-4d3f-9c05-c0a46f868f66.jpg', 'atsApp_Image_2026-02-03_at_18.49.15.jpeg'];
+  function imgBase(u) { return (u || '').split('?')[0].split('/').pop(); }
+  function isCover(u) { var b = imgBase(u); return !!b && BLOG_COVERS.some(function (c) { return b.slice(-c.length) === c; }); }
+  /* and any picture that three or more posts share is a cover too, so a new one is caught without a change here */
+  function dropShared(list) {
+    var n = {}; list.forEach(function (p) { if (p.i) { var b = imgBase(p.i); n[b] = (n[b] || 0) + 1; } });
+    list.forEach(function (p) { if (p.i && (n[imgBase(p.i)] >= 3 || isCover(p.i))) p.i = ''; });
+    return list;
+  }
   function blogListings(root) {
     return $$('.blog-listing', root).map(function (el) {
       var a = $('a.blog-listing__title', el) || $('.blog-listing__media a', el); if (!a) return null;
@@ -497,8 +507,8 @@
     $$('.bl-tabs button', main).forEach(function (b) { b.addEventListener('click', function () { g = b.getAttribute('data-g'); shown = 18; draw(finished); }); });
     q.addEventListener('input', function () { shown = 18; draw(finished); });
     more.addEventListener('click', function () { shown += 18; draw(finished); });
-    draw(false);
-    blogAll(list, function (all, done) { list = all; finished = done; draw(done); });
+    dropShared(list); draw(false);
+    blogAll(list, function (all, done) { list = dropShared(all); finished = done; draw(done); });
   }
 
   var BLOG_GUIDES = { 'own the night': 'own-the-night', 'own the scene': 'own-the-scene', 'own the show': 'own-the-show' };
@@ -524,17 +534,18 @@
   function postStart(main) {
     var src = $('.blog-post-body__content'), art = $('.bp-body', main), hero = $('.bp-hero', main), toc = $('.bp-toc', main);
     var tags = $$('.blog-post-body__tags a').map(function (x) { return txt(x); }), g = blogGroup(tags);
-    function base(u) { return (u || '').split('?')[0].split('/').pop(); }
     /* the large photograph: Kajabi's post image, or else the first photograph in the post */
     var lead = $('.blog-post-body__media img');
     while (src.firstChild) art.appendChild(src.firstChild);
     var firstImg = $('img', art);
-    if (lead || firstImg) {
-      var use = lead || firstImg, holder = firstImg && firstImg.closest('p,figure,div');
-      if (firstImg && (!lead || base(lead.getAttribute('src')) === base(firstImg.getAttribute('src')))) {
-        if (holder && holder !== art && !txt(holder)) holder.parentNode.removeChild(holder); else if (!lead) firstImg.parentNode.removeChild(firstImg);
-      }
-      use.removeAttribute('style'); use.removeAttribute('class'); hero.appendChild(use); hero.hidden = false;
+    if (lead && isCover(lead.getAttribute('src'))) lead = null;
+    var use = firstImg || lead;
+    if (use) {
+      if (use === firstImg) {
+        var holder = firstImg.closest('p,figure,div'); hero.appendChild(firstImg);
+        if (holder && holder !== art && art.contains(holder) && !txt(holder) && !$('img,iframe,video', holder)) holder.parentNode.removeChild(holder);
+      } else hero.appendChild(use);
+      use.removeAttribute('style'); use.removeAttribute('class'); use.removeAttribute('width'); use.removeAttribute('height'); hero.hidden = false;
     }
     /* headings: "1. Something" becomes a numbered heading and a line in the contents list */
     var heads = [];
@@ -587,7 +598,7 @@
     } else $('.bp-cols', main).classList.add('one');
     /* three more of the same kind, newest first */
     fetch('/blog', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (h) {
-      var me = P.replace(/^\/blog\//, ''), all = blogListings(new DOMParser().parseFromString(h, 'text/html')).filter(function (p) { return p.s !== me; });
+      var me = P.replace(/^\/blog\//, ''), all = dropShared(blogListings(new DOMParser().parseFromString(h, 'text/html'))).filter(function (p) { return p.s !== me; });
       var same = all.filter(function (p) { return p.g === g; }), pick = (same.length >= 3 ? same : all).slice(0, 3);
       if (!pick.length) return;
       $('#bp-more', main).innerHTML = pick.map(blogCard).join(''); $('.bp-next', main).hidden = false;
