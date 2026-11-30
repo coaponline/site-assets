@@ -183,7 +183,7 @@
           note = dive ? n + ' so far, a new one every Sunday' : 'Weekly aviation insight. A new one every Tuesday';
           body = (dive ? '<div class="dd-who"><span class="dd-av" aria-hidden="true">SW</span><p><b>Steven Wilson</b> <i class="tier amb">Ambassador</i><br>Step-by-step edits in Lightroom and Photoshop, written for members. Ask him anything in the comments on each one.</p></div>' : '') +
             '<div class="ln-cards">' + every.slice(0, 6).map(function (x) { var id = idOf(x.href, 'posts'); return card(x.href, x.img || (dive ? '' : CDN + 'tutorials/' + id + '.jpg'), x.title, '', x.p).replace('<figure class="el-ph">', '<figure class="el-ph"' + (dive && !x.img ? ' data-ddthumb="' + esc(x.href) + '"' : '') + '>'); }).join('') + '</div>' +
-            (every.length > 6 ? '<p class="dd-all"><a class="tlink" href="' + esc(c0.href) + '">See all ' + every.length + ' ' + (dive ? 'deep dives' : 'tutorials') + '</a></p>' : '');
+            (every.length > 6 ? '<p class="dd-all"><a class="tlink" href="' + esc(c0.href) + '">See all ' + every.length + ' ' + (dive ? 'deep dives' : 'tutorials') + '</a></p>' : '') + (dive ? '<p class="dd-send" data-dd-send hidden><a class="btn dark sm" href="/products/ambassadors"><i data-icon="pen"></i>Write a deep dive</a><span>Ambassadors only</span></p>' : '');
         } else {
           var cards = [];
           sh.cats.forEach(function (c) {
@@ -231,6 +231,18 @@
       }).catch(function () {});
     });
   }
+  /* Ambassadors (people Kajabi lets into the Ambassadors course) get a way into their send page from the Deep dives shelf. Nobody else sees it. */
+  function sendLink(main) {
+    var slots = $$('[data-dd-send]', main); if (!slots.length) return;
+    fetch('/products/ambassadors', { credentials: 'same-origin' }).then(function (r) {
+      if (!r.ok || !/\/products\/ambassadors\/?$/.test(new URL(r.url).pathname)) return '';
+      return r.text();
+    }).then(function (t) {
+      if (!t) return;
+      var a = $('a[href*="/posts/2201939021"]', new DOMParser().parseFromString(t, 'text/html')), href = a ? rel(a.getAttribute('href')) : '';
+      slots.forEach(function (p) { if (href) $('a', p).setAttribute('href', href); p.hidden = false; });
+    }).catch(function () {});
+  }
   function shelvesOneAtATime(main) {
     var ids = $$('.ln-colmain > section[id]', main).map(function (s) { return s.id; }); if (ids.length < 2) return;
     function show(id, jump) {
@@ -272,7 +284,7 @@
       '<h1 class="caps">' + esc(nm(title)) + '</h1>' +
       (total ? '<span class="row"><span class="el-bar"><i style="width:' + w + '%"></i></span>' + done + ' of ' + total + (isTut || isDive ? ' read' : ' watched') + '</span>' : '') +
       (next ? '<a class="btn" href="' + esc(next.href) + '"><i data-icon="play"></i>' + (done ? 'Carry on' : 'Start') + '</a>' : '') +
-      '</div>' + (topImg ? '<figure class="el-ph"><img src="' + esc(topImg) + '" alt=""></figure>' : isDive && lessons[0] ? '<figure class="el-ph" data-ddthumb="' + esc(lessons[0].href) + '"></figure>' : '') + '</div>';
+      '</div>' + (topImg ? '<figure class="el-ph"><img src="' + esc(topImg) + '" alt=""></figure>' : isDive && lessons[0] ? '<figure class="el-ph" data-ddthumb="' + esc(lessons[0].href) + '"></figure>' : '') + '</div>' + (isDive ? '<p class="dd-send" data-dd-send hidden><a class="btn dark sm" href="/products/ambassadors"><i data-icon="pen"></i>Write a deep dive</a><span>Ambassadors only</span></p>' : '');
     if (subs.length) {
       h += '<ol class="cs-list" aria-label="Parts of ' + esc(nm(title)) + '">' + subs.map(function (x) {
         var s = (here.cat ? here.cat.subs : []).filter(function (y) { return y.href === x.href; })[0];
@@ -781,7 +793,7 @@
     /* the outline is open on a desktop and folded on a phone, as in the mock */
     var side = $('.el-side', main); if (side && window.matchMedia && !matchMedia('(min-width:1040px)').matches) side.open = false;
     if (kind === 'course') shelvesOneAtATime(main);
-    if (kind === 'course' || kind === 'module') lessonThumbs(main);
+    if (kind === 'course' || kind === 'module') { lessonThumbs(main); sendLink(main); }
     });
   }
 

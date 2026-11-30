@@ -77,3 +77,8 @@ a.ls-done[aria-pressed="true"]{background:var(--teal);color:#fff}
 /* Learn: the masterclass name links to its page, styled as the mock heading */
 .ln-m h3 a{color:inherit;text-decoration:none}
 .ln-m h3 a:hover{color:var(--gold-d)}
+
+/* ambassadors: the way into the deep dive send page */
+.dd-send{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0 0}
+.dd-send[hidden]{display:none}
+.dd-send span{font-size:15px;font-weight:700;color:var(--soft)}
