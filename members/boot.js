@@ -182,7 +182,7 @@
           sh.cats.forEach(function (c) { every = every.concat(data[c.id].items.filter(function (x) { return !x.isSub; })); });
           note = dive ? n + ' so far, a new one every Sunday' : 'Weekly aviation insight. A new one every Tuesday';
           body = (dive ? '<div class="dd-who"><span class="dd-av" aria-hidden="true">SW</span><p><b>Steven Wilson</b> <i class="tier amb">Ambassador</i><br>Step-by-step edits in Lightroom and Photoshop, written for members. Ask him anything in the comments on each one.</p></div>' : '') +
-            '<div class="ln-cards">' + every.slice(0, 6).map(function (x) { return card(x.href, x.img, x.title, '', x.p); }).join('') + '</div>' +
+            '<div class="ln-cards">' + every.slice(0, 6).map(function (x) { var id = idOf(x.href, 'posts'); return card(x.href, x.img || (dive ? '' : CDN + 'tutorials/' + id + '.jpg'), x.title, '', x.p).replace('<figure class="el-ph">', '<figure class="el-ph"' + (dive && !x.img ? ' data-ddthumb="' + esc(x.href) + '"' : '') + '>'); }).join('') + '</div>' +
             (every.length > 6 ? '<p class="dd-all"><a class="tlink" href="' + esc(c0.href) + '">See all ' + every.length + ' ' + (dive ? 'deep dives' : 'tutorials') + '</a></p>' : '');
         } else {
           var cards = [];
@@ -213,6 +213,22 @@
           '<p class="mh-sub">Masterclasses, Lightroom and Photoshop from Rich and Tom, plus every live replay.</p></div></div></section>'
         : '<section class="mh"><div class="mh-sky" aria-hidden="true"></div>' + (cimg[(o.cats[0] || {}).id] ? '<img class="mh-ph" src="' + esc(cimg[o.cats[0].id]) + '" alt="">' : '') + '<div class="mh-in"><div class="mh-tx"><p class="mtag"><b>Learn</b><span>' + o.posts.length + ' lessons</span></p><h1 class="caps">' + esc(nm(prodTitle)) + '</h1></div></div></section>';
       return hero + '<div class="el"><div class="el-main"><div class="ln-cols"><div class="ln-colmain">' + doors + sec + '</div><aside class="ln-rail" aria-label="Your lessons">' + go + lib + '</aside></div></div></div>';
+    });
+  }
+  /* Tutorials and deep dives have no Kajabi poster. A tutorial's image is filed under its lesson number; a deep dive's cover is read from the lesson, once, and remembered. */
+  function lessonThumbs(main) {
+    $$('#tutorials .el-ph img', main).forEach(function (im) { im.addEventListener('error', function () { im.remove(); }); });
+    var known = {}; try { known = JSON.parse(localStorage.getItem('coap-dd-thumbs') || '{}') || {}; } catch (e) {}
+    $$('[data-ddthumb]', main).forEach(function (fig) {
+      var h = fig.getAttribute('data-ddthumb');
+      function put(src) { if (src) fig.insertAdjacentHTML('afterbegin', '<img src="' + esc(src) + '" alt="" loading="lazy">'); }
+      if (known[h]) return put(known[h]);
+      fetchDoc(h).then(function (doc) {
+        var im = doc && ($('.dd-cover img', doc) || $('section.dd img', doc)), src = im ? im.getAttribute('src') : '';
+        if (!src) return;
+        known[h] = src; try { localStorage.setItem('coap-dd-thumbs', JSON.stringify(known)); } catch (e) {}
+        put(src);
+      }).catch(function () {});
     });
   }
   function shelvesOneAtATime(main) {
@@ -756,7 +772,7 @@
     d.title = (kind === 'course' ? (LR ? 'Learn' : nm(prodTitle)) : txt($('.el-main h1', main)) || nm(prodTitle)) + ' | COAP Online';
     /* the outline is open on a desktop and folded on a phone, as in the mock */
     var side = $('.el-side', main); if (side && window.matchMedia && !matchMedia('(min-width:1040px)').matches) side.open = false;
-    if (kind === 'course') shelvesOneAtATime(main);
+    if (kind === 'course') { shelvesOneAtATime(main); lessonThumbs(main); }
     });
   }
 
