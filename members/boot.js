@@ -413,13 +413,14 @@
      photographs shown whole, a guide mention as a card, the members' line as a note.
      Kajabi's old opt-in form, its Accelerator button and its exit pop-up are not carried over. */
   var BLOG_GROUPS = { tut: 'Tutorial', trip: 'Trip report', talk: 'Kit and opinion', win: 'Winner spotlight', '': 'Article' };
-  /* Kajabi's tags to the three tabs. A post with no tag sits under Everything only. */
+  /* Kajabi's tags to the three tabs. A post with no tag is a tutorial; a winner spotlight sits under Everything only. */
   function blogGroup(tags, title) {
     var t = (tags || []).join('|').toLowerCase();
+    if (/winner spotlight/i.test(title || '')) return 'win';
     if (/relentless pursuit|trip report/.test(t)) return 'trip';
     if (/tutorial|editing|technique/.test(t)) return 'tut';
     if (/hot topics|user reviews|review|opinion/.test(t)) return 'talk';
-    return /winner spotlight/i.test(title || '') ? 'win' : '';
+    return 'tut';
   }
   /* the old "Tutorial Tuesday" cover graphics, used on many posts: never shown, the post gets the plain tile (or its own first photograph) */
   var BLOG_COVERS = ['31d9b40d17887059721325b0ac213b88.jpg', '258d7d8b-b54f-4d3f-9c05-c0a46f868f66.jpg', 'atsApp_Image_2026-02-03_at_18.49.15.jpeg'];
@@ -441,8 +442,39 @@
         d: txt($('.blog-listing__date', el)), x: txt($('.blog-listing__content', el)).slice(0, 190) };
     }).filter(function (p) { return p && p.s && p.t; });
   }
+  var THUMBS = {}, thumbQ = [], thumbBusy = 0;
+  try { THUMBS = JSON.parse(localStorage.getItem('coap-blog-thumbs') || '{}') || {}; } catch (e) {}
+  function thumbFor(slug) {
+    return fetch('/blog/' + slug, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (h) {
+      var doc = new DOMParser().parseFromString(h, 'text/html'), im = $('.blog-post-body__content img', doc), src = im ? im.getAttribute('src') || '' : '';
+      THUMBS[slug] = src && !isCover(src) ? src : '-';
+      try { localStorage.setItem('coap-blog-thumbs', JSON.stringify(THUMBS)); } catch (e) {}
+      return THUMBS[slug];
+    }).catch(function () { return '-'; });
+  }
+  function thumbPump() {
+    while (thumbBusy < 3 && thumbQ.length) (function (job) {
+      thumbBusy++;
+      thumbFor(job.s).then(function (src) {
+        thumbBusy--;
+        $$('[data-thumb="' + job.s.replace(/["\\]/g, '') + '"]').forEach(function (fig) {
+          fig.removeAttribute('data-thumb');
+          if (src && src !== '-') fig.innerHTML = '<img src="' + esc(src) + '" alt="" loading="lazy">';
+        });
+        thumbPump();
+      });
+    })(thumbQ.shift());
+  }
+  function thumbs(root) {
+    $$('[data-thumb]', root).forEach(function (fig) {
+      var slug = fig.getAttribute('data-thumb'), known = THUMBS[slug];
+      if (known) { fig.removeAttribute('data-thumb'); if (known !== '-') fig.innerHTML = '<img src="' + esc(known) + '" alt="" loading="lazy">'; return; }
+      if (!thumbQ.some(function (j) { return j.s === slug; })) thumbQ.push({ s: slug });
+    });
+    thumbPump();
+  }
   function blogCard(p) {
-    return '<a class="bl-c" href="/blog/' + esc(p.s) + '"><figure>' + (p.i ? '<img src="' + esc(p.i) + '" alt="" loading="lazy">' : '<span class="bl-nt"><b>' + esc(p.k) + '</b></span>') + '</figure>' +
+    return '<a class="bl-c" href="/blog/' + esc(p.s) + '"><figure' + (p.i ? '' : ' data-thumb="' + esc(p.s) + '"') + '>' + (p.i ? '<img src="' + esc(p.i) + '" alt="" loading="lazy">' : '<span class="bl-nt"><b>' + esc(p.k) + '</b></span>') + '</figure>' +
       '<span class="pad"><span class="k' + (p.g === 'trip' ? ' trip' : '') + '">' + esc(p.k) + '</span><b>' + esc(p.t) + '</b><p>' + esc(p.x) + '</p><small>' + esc(p.d) + '</small></span></a>';
   }
   /* the free guide, in place of Kajabi's old opt-in form: one card that leads to the sign-up on the home page */
@@ -495,9 +527,9 @@
     function draw(done) {
       var w = q.value.trim().toLowerCase(), lead = !w && g === 'all' ? list[0] : null;
       var rows = list.filter(function (p) { return p !== lead && (g === 'all' || p.g === g) && (!w || (p.t + ' ' + p.x).toLowerCase().indexOf(w) > -1); });
-      top.innerHTML = lead ? '<a class="bl-top" href="/blog/' + esc(lead.s) + '">' + (lead.i ? '<img src="' + esc(lead.i) + '" alt="">' : '<span class="bl-nt big"><b>' + esc(lead.k) + '</b></span>') +
+      top.innerHTML = lead ? '<a class="bl-top" href="/blog/' + esc(lead.s) + '">' + (lead.i ? '<img src="' + esc(lead.i) + '" alt="">' : '<span class="bl-topfig" data-thumb="' + esc(lead.s) + '"><span class="bl-nt big"><b>' + esc(lead.k) + '</b></span></span>') +
         '<span class="t"><small>Latest, ' + esc(lead.d) + '</small><b>' + esc(lead.t) + '</b><p>' + esc(lead.x) + '</p><span class="btn sm">Read it</span></span></a>' : '';
-      grid.innerHTML = rows.slice(0, shown).map(blogCard).join('');
+      grid.innerHTML = rows.slice(0, shown).map(blogCard).join(''); thumbs(top); thumbs(grid);
       more.parentNode.hidden = rows.length <= shown; none.hidden = rows.length > 0 || !done;
       $$('.bl-tabs button', main).forEach(function (b) {
         var k = b.getAttribute('data-g'); b.setAttribute('aria-pressed', k === g ? 'true' : 'false');
@@ -560,7 +592,7 @@
     [].slice.call(art.children).forEach(function (el) {
       var t = txt(el), isH = /^H[1-6]$/.test(el.tagName);
       var boldOnly = el.tagName === 'P' && t && t.length < 90 && el.children.length === 1 && /^(STRONG|B)$/.test(el.children[0].tagName) && txt(el.children[0]) === t;
-      if (!isH && !boldOnly) return;
+      if (!isH && !(boldOnly && /^\d{1,2}[.)]\s+\S/.test(t))) return;
       if (!t) { el.parentNode.removeChild(el); return; }
       var num = t.match(/^(\d{1,2})[.)]\s+(.+)$/), h = d.createElement('h2');
       if (num) { var i = d.createElement('i'); i.textContent = num[1]; h.appendChild(i); h.appendChild(d.createTextNode(num[2])); }
@@ -609,7 +641,7 @@
       var me = P.replace(/^\/blog\//, ''), all = dropShared(blogListings(new DOMParser().parseFromString(h, 'text/html'))).filter(function (p) { return p.s !== me; });
       var same = all.filter(function (p) { return p.g === g; }), pick = (same.length >= 3 ? same : all).slice(0, 3);
       if (!pick.length) return;
-      $('#bp-more', main).innerHTML = pick.map(blogCard).join(''); $('.bp-next', main).hidden = false;
+      $('#bp-more', main).innerHTML = pick.map(blogCard).join(''); thumbs($('#bp-more', main)); $('.bp-next', main).hidden = false;
     }).catch(function () {});
   }
 

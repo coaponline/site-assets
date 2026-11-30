@@ -96,3 +96,5 @@
 /* Kajabi's exit pop-up and its backdrop never show on the new blog */
 html.coap-nl #section-exit_pop,html.coap-nl #exit-pop,html.coap-nl .exit-pop,html.coap-nl .modal-backdrop,html.coap-nl .modal__overlay{display:none!important}
 html.coap-nl body.coap-nl-on{overflow:auto!important;position:static!important}
+.bl-topfig{display:block;min-height:300px}.bl-topfig img{display:block;width:100%;height:100%;object-fit:cover}
+.bl-topfig .bl-nt{min-height:300px}
