@@ -222,7 +222,7 @@
         (view === 'admin' ? '<p class="lvl"><i class="tier ins">Instructor</i>Admin</p><a href="' + link('learn.html#new-event') + '">' + icon('plus') + 'New event</a>' : view === 'academy' ? '<p class="lvl"><i class="tier ac">Academy</i>' + FACTS['cohort.name'] + '</p>' : view === 'graduate' ? '<p class="lvl"><i class="tier ac">Academy</i>Graduate</p>' : '<p class="lvl"><i class="tier mem">Member</i></p>') +
         MEMBER_MENU.filter(function (it) { return it.key !== 'my-academy'; }).map(function (it) { var x = a(it, isCur(it, 'member'), icon(it.icon) + it.label); return it.phone ? x.replace('<a ', '<a class="m-only" ') : x; }).join('') +
         '<a href="' + link('account.html#help') + '">' + icon('help') + 'Help</a>' +
-        (view === 'member' ? '<a class="up" href="' + link('my-academy.html#upgrade') + '"><i class="tier ac">Academy</i><span><b>Upgrade to the Academy</b><small>Members get \u00a3100 off</small></span></a>' : '') +
+        (view === 'member' ? '<a class="up" href="' + link('my-academy.html#upgrade') + '"><i class="tier ac">Academy</i><span><b>Upgrade to the Academy</b></span></a>' : '') +
         '<hr>' + (LIVE ? '<a href="/logout">' : '<a href="' + link('index.html') + '" data-set-view="out">') + icon('out') + 'Log out</a></div></details></div>';   /* live: Kajabi's own log out */
     } else {
       h += '<nav aria-label="Main">' + PUBLIC_NAV.map(function (it) { return a(it, isCur(it, 'public')); }).join('') + '</nav>';
