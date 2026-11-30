@@ -217,13 +217,13 @@
   }
   /* Tutorials and deep dives have no Kajabi poster. A tutorial's image is filed under its lesson number; a deep dive's cover is read from the lesson, once, and remembered. */
   function lessonThumbs(main) {
-    $$('#tutorials .el-ph img', main).forEach(function (im) { im.addEventListener('error', function () { im.remove(); }); });
-    var known = {}; try { known = JSON.parse(localStorage.getItem('coap-dd-thumbs') || '{}') || {}; } catch (e) {}
+    $$('.el-ph img[src*="/tutorials/"]', main).forEach(function (im) { im.addEventListener('error', function () { im.remove(); }); });
+    var known = {}, queue = Promise.resolve(); try { known = JSON.parse(localStorage.getItem('coap-dd-thumbs') || '{}') || {}; } catch (e) {}
     $$('[data-ddthumb]', main).forEach(function (fig) {
       var h = fig.getAttribute('data-ddthumb');
       function put(src) { if (src) fig.insertAdjacentHTML('afterbegin', '<img src="' + esc(src) + '" alt="" loading="lazy">'); }
       if (known[h]) return put(known[h]);
-      fetchDoc(h).then(function (doc) {
+      queue = queue.then(function () { return fetchDoc(h); }).then(function (doc) {
         var im = doc && ($('.dd-cover img', doc) || $('section.dd img', doc)), src = im ? im.getAttribute('src') : '';
         if (!src) return;
         known[h] = src; try { localStorage.setItem('coap-dd-thumbs', JSON.stringify(known)); } catch (e) {}
@@ -259,12 +259,20 @@
       var k = here.cat.subs.indexOf(here.sub);
       kick = (LR ? shelfOf(here.cat.title)[1] + '. ' : '') + nm(here.cat.title) + ', part ' + (k + 1) + ' of ' + here.cat.subs.length + '.';
     } else if (here.cat) kick = LR ? shelfOf(here.cat.title)[1] + '.' : '';
+    /* the catch-all shelf has no name worth printing; tutorials and deep dives say what they are */
+    var isTut = LR && here.cat && /tutorial/i.test(here.cat.title), isDive = LR && here.cat && /deep dive/i.test(here.cat.title);
+    if (isTut) kick = 'Weekly aviation insight. A new one every Tuesday.';
+    else if (isDive) kick = 'Step-by-step edits from Steven Wilson. A new one every Sunday.';
+    else if (LR && here.cat && shelfOf(here.cat.title)[0] === 'more') kick = here.sub ? nm(here.cat.title) + ', part ' + (here.cat.subs.indexOf(here.sub) + 1) + ' of ' + here.cat.subs.length + '.' : '';
+    /* neither has a Kajabi poster: a tutorial's image is filed under its lesson number, a deep dive's cover is read from the lesson */
+    if (isTut) lessons.forEach(function (x) { if (!x.img) x.img = CDN + 'tutorials/' + idOf(x.href, 'posts') + '.jpg'; });
+    var topImg = bimg ? bimg.getAttribute('src') : isTut && lessons[0] ? lessons[0].img : '';
     var w = total ? Math.round(done / total * 100) : 0;
     var h = '<div class="cs-top" id="module"><div class="tx">' + (kick ? '<span class="kick">' + esc(kick) + '</span>' : '') +
       '<h1 class="caps">' + esc(nm(title)) + '</h1>' +
-      (total ? '<span class="row"><span class="el-bar"><i style="width:' + w + '%"></i></span>' + done + ' of ' + total + ' watched</span>' : '') +
+      (total ? '<span class="row"><span class="el-bar"><i style="width:' + w + '%"></i></span>' + done + ' of ' + total + (isTut || isDive ? ' read' : ' watched') + '</span>' : '') +
       (next ? '<a class="btn" href="' + esc(next.href) + '"><i data-icon="play"></i>' + (done ? 'Carry on' : 'Start') + '</a>' : '') +
-      '</div>' + (bimg ? '<figure class="el-ph"><img src="' + esc(bimg.getAttribute('src')) + '" alt=""></figure>' : '') + '</div>';
+      '</div>' + (topImg ? '<figure class="el-ph"><img src="' + esc(topImg) + '" alt=""></figure>' : isDive && lessons[0] ? '<figure class="el-ph" data-ddthumb="' + esc(lessons[0].href) + '"></figure>' : '') + '</div>';
     if (subs.length) {
       h += '<ol class="cs-list" aria-label="Parts of ' + esc(nm(title)) + '">' + subs.map(function (x) {
         var s = (here.cat ? here.cat.subs : []).filter(function (y) { return y.href === x.href; })[0];
@@ -281,8 +289,8 @@
       h += '<ol class="cs-list" aria-label="Lessons in ' + esc(nm(title)) + '">' + loose.map(function (x, i) {
         var now = x === next && done > 0;
         return '<li' + (now ? ' class="now"' : '') + '><a href="' + esc(x.href) + '"><span class="el-tick' + (x.p >= 100 ? ' done' : '') + '"><span class="vh">' + (x.p >= 100 ? 'Watched' : 'Not watched yet') + '</span></span>' +
-          '<figure class="el-ph">' + (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy">' : '') + '</figure>' +
-          '<span><b>' + esc(x.title) + '</b><small>' + (now ? 'Carry on here' : 'Lesson ' + (i + 1)) + '</small></span></a></li>';
+          '<figure class="el-ph"' + (isDive && !x.img ? ' data-ddthumb="' + esc(x.href) + '"' : '') + '>' + (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy">' : '') + '</figure>' +
+          '<span><b>' + esc(x.title) + '</b><small>' + (now ? 'Carry on here' : isTut ? 'Tutorial' : isDive ? 'Deep dive' : 'Lesson ' + (i + 1)) + '</small></span></a></li>';
       }).join('') + '</ol>';
     }
     /* next part of the same course */
@@ -772,7 +780,8 @@
     d.title = (kind === 'course' ? (LR ? 'Learn' : nm(prodTitle)) : txt($('.el-main h1', main)) || nm(prodTitle)) + ' | COAP Online';
     /* the outline is open on a desktop and folded on a phone, as in the mock */
     var side = $('.el-side', main); if (side && window.matchMedia && !matchMedia('(min-width:1040px)').matches) side.open = false;
-    if (kind === 'course') { shelvesOneAtATime(main); lessonThumbs(main); }
+    if (kind === 'course') shelvesOneAtATime(main);
+    if (kind === 'course' || kind === 'module') lessonThumbs(main);
     });
   }
 
