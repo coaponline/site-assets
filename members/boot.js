@@ -219,12 +219,13 @@
   function lessonThumbs(main) {
     $$('.el-ph img[src*="/tutorials/"]', main).forEach(function (im) { im.addEventListener('error', function () { im.remove(); }); });
     var known = {}, queue = Promise.resolve(); try { known = JSON.parse(localStorage.getItem('coap-dd-thumbs') || '{}') || {}; } catch (e) {}
-    $$('[data-ddthumb]', main).forEach(function (fig) {
-      var h = fig.getAttribute('data-ddthumb');
+    /* a part of a course has no image of its own in Kajabi: it borrows its first lesson's */
+    $$('[data-ddthumb], [data-subthumb]', main).forEach(function (fig) {
+      var sub = fig.hasAttribute('data-subthumb'), h = fig.getAttribute(sub ? 'data-subthumb' : 'data-ddthumb');
       function put(src) { if (src) fig.insertAdjacentHTML('afterbegin', '<img src="' + esc(src) + '" alt="" loading="lazy">'); }
       if (known[h]) return put(known[h]);
       queue = queue.then(function () { return fetchDoc(h); }).then(function (doc) {
-        var im = doc && ($('.dd-cover img', doc) || $('section.dd img', doc) || $('.post-body img', doc)), src = im ? im.getAttribute('src') : '';
+        var im = doc && (sub ? $('.category-outline > a.category-post img', doc) : ($('.dd-cover img', doc) || $('section.dd img', doc) || $('.post-body img', doc))), src = im ? im.getAttribute('src') : '';
         if (!src) return;
         known[h] = src; try { localStorage.setItem('coap-dd-thumbs', JSON.stringify(known)); } catch (e) {}
         put(src);
@@ -290,7 +291,7 @@
         var s = (here.cat ? here.cat.subs : []).filter(function (y) { return y.href === x.href; })[0];
         var n = s ? s.posts.length : 0;
         return '<li><a href="' + esc(x.href) + '"><span class="el-tick' + (x.p >= 100 ? ' done' : '') + '"><span class="vh">' + (x.p >= 100 ? 'Watched' : 'Not finished yet') + '</span></span>' +
-          '<figure class="el-ph">' + (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy">' : '') + '</figure>' +
+          '<figure class="el-ph"' + (x.img ? '' : ' data-subthumb="' + esc(x.href) + '"') + '>' + (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy">' : '') + '</figure>' +
           '<span><b>' + esc(nm(x.title)) + '</b><small>' + (n ? n + ' lessons' : '') + '</small></span></a></li>';
       }).join('') + '</ol>';
     }
