@@ -192,6 +192,8 @@ html.ft-done .ft-step{display:none}
 .ft-more .ft-back{margin-top:26px}
 html.ft-done .ft-sell{display:none}
 html.ft-done .ft-bye{display:block}
+/* HELD FOR LAUNCH (30 Nov 2026): Own The Settings isn't ready, so this page opens on the finish, with no offer. Delete this block to bring the offer back. */
+.ft-bar,.ft-step,.ft-sell,.ft-back{display:none!important}.ft-bye{display:block!important}
 .pv{bottom:76px}
 
 /* Kajabi only */

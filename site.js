@@ -66,8 +66,11 @@
   /* ---------- navigation: the single definition ---------- */
   /* The Own The series: one list for the shop shelf, the Learn shelf and the "guide for this lesson" card.
      checkout: the GBP Kajabi offer. New guides get theirs when the offer is made in Kajabi (empty = "Coming soon" in the mock). */
+  /* HELD FOR LAUNCH (30 Nov 2026): Own The Settings isn't ready, so it's out of every shelf, search and Buy button.
+     To bring it back, move this line into GUIDES as the first entry:
+      { key: 'settings', t: 'Own The Settings', s: 'Camera settings', line: 'Set your camera up once, then the settings to start from for every kind of flying.', pages: 46, isNew: 1, checkout: '', topics: 'settings exposure iso aperture autofocus metering manual camera dials' },
+  */
   var GUIDES = [
-    { key: 'settings', t: 'Own The Settings', s: 'Camera settings', line: 'Set your camera up once, then the settings to start from for every kind of flying.', pages: 46, isNew: 1, checkout: '', topics: 'settings exposure iso aperture autofocus metering manual camera dials' },
     { key: 'scene', t: 'Own The Scene', s: 'Composition', line: 'Ten composition techniques, what each one is and when to use it, with aviation examples.', pages: 40, checkout: 'https://www.coaponline.com/offers/8zXKRMKu/checkout', topics: 'composition framing thirds lines background' },
     { key: 'show',  t: 'Own The Show',  s: 'Airshows', line: 'Getting the best out of an airshow: kit, settings, where to stand and what to look for.', pages: 52, checkout: 'https://www.coaponline.com/offers/2dh277PM/checkout', topics: 'airshow show crowdline display spotting' },
     { key: 'night', t: 'Own The Night', s: 'Night shoots', line: 'Aviation photography after dark, with a checklist for the night itself.', pages: 0, checkout: 'https://www.coaponline.com/offers/fjm7JvJ6/checkout', topics: 'night dark tripod long exposure dusk low light starburst' }

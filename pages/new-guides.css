@@ -10,6 +10,7 @@
 .gp-fan a::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6%;border-radius:2px 0 0 2px;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,255,255,.16) 50%,rgba(0,0,0,.1));pointer-events:none}
 .gp-fan a{grid-column:span 2}
 .gp-fan a:nth-child(5){grid-column:2/span 2}
+.gp-fan a:first-child{grid-column:2/span 2}   /* three covers at launch: start one column in so the row sits centred. Remove when the fourth is back. */
 .gp-fan a:nth-child(odd){transform:rotate(-2.5deg)}
 .gp-fan a:nth-child(even){transform:translateY(22px) rotate(2deg)}
 .gp-fan a:hover,.gp-fan a:focus-visible{transform:translateY(-8px) rotate(0) scale(1.04);z-index:2}
