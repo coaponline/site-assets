@@ -1,0 +1,28 @@
+<!-- COAP new look: the early cover. Source of the snippet pasted into Kajabi, Settings, Site details, Page scripts (header).
+     The switch itself (members/loader.js) sits at the bottom of each page, so without this the old design paints first and then flicks.
+     This runs in the head: when the new look is on in this browser, it hides the page before anything is painted.
+     members/boot.js lifts the cover once the page is rebuilt. If boot.js is not on the page, the cover lifts as soon as the page has loaded; at worst after 5 seconds.
+     Launch day: change the 0 at the end to 1, the same as the loader in each theme. -->
+<script>
+(function (L) {
+  var on = !!L;
+  try {
+    var q = location.search.match(/[?&]newlook=(on|off)\b/);
+    if (q) localStorage.setItem('coap-newlook', q[1]);
+    var v = localStorage.getItem('coap-newlook');
+    if (v === 'on') on = true; else if (v === 'off') on = false;
+  } catch (e) {}
+  if (!on) return;
+  var p = location.pathname.replace(/\/+$/, '') || '/';
+  if (!(/^\/products\/(?!communities)[^/]+(\/categories\/\d+(\/posts\/\d+)?)?$/.test(p) || p === '/library' || p === '/login' || p === '/blog' || /^\/blog\/[^/]+$/.test(p))) return;
+  var d = document, h = d.documentElement;
+  var s = d.createElement('style'); s.id = 'coap-nl-cloak0'; s.textContent = 'body{visibility:hidden!important}';
+  h.appendChild(s);
+  function lift() { var c = d.getElementById('coap-nl-cloak0'); if (c && c.parentNode) c.parentNode.removeChild(c); }
+  d.addEventListener('DOMContentLoaded', function () { if (!d.querySelector('script[src*="members/boot.js"]')) lift(); });
+  setTimeout(lift, 5000);
+  var l = d.createElement('link'); l.rel = 'preload'; l.as = 'script';
+  l.href = 'https://coaponline.github.io/site-assets/members/boot.js?v=' + Math.floor(Date.now() / 6e5);
+  h.appendChild(l);
+})(0);
+</script>

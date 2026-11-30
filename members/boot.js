@@ -9,7 +9,7 @@
   var d = document, html = d.documentElement;
   var CDN = 'https://coaponline.github.io/site-assets/';
   var VER = Math.floor(Date.now() / 6e5);          /* changes every 10 minutes, like GitHub Pages' cache */
-  function uncloak() { var c = d.getElementById('coap-nl-cloak'); if (c) c.parentNode.removeChild(c); }
+  function uncloak() { ['coap-nl-cloak', 'coap-nl-cloak0'].forEach(function (id) { var c = d.getElementById(id); if (c) c.parentNode.removeChild(c); }); }   /* cloak0: the early cover from the site's header code (members/head-cloak.html) */
 
   /* ---------- which page is this ---------- */
   var P = location.pathname.replace(/\/+$/, '') || '/', m, kind = null, prod = null, catId = null, postId = null;
@@ -800,7 +800,7 @@
 
   function kajabiStyles(on) {
     $$('link[rel~="stylesheet"], style').forEach(function (s) {
-      if (s.hasAttribute('data-coap') || s.id === 'coap-nl-cloak') return;
+      if (s.hasAttribute('data-coap') || s.id === 'coap-nl-cloak' || s.id === 'coap-nl-cloak0') return;
       if (s.sheet) try { s.sheet.disabled = !on; } catch (e) {}
       s.disabled = !on;
     });
