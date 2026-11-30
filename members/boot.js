@@ -844,12 +844,27 @@
     addCSS(CDN + 'site.css?v=' + VER), addCSS(CDN + 'members/el.css?v=' + VER),
     addCSS(CDN + 'members/' + ({ course: 'learn', module: 'course', lesson: 'lesson', library: 'library', login: 'login', blog: 'blog', post: 'blog' })[kind] + '.css?v=' + VER), addCSS(CDN + 'members/members.css?v=' + VER)
   ].concat(kind === 'lesson' ? [addCSS(CDN + 'members/tutorial.css?v=' + VER), addCSS(CDN + 'members/deepdive.css?v=' + VER)] : []));
+  /* The switch sits at the bottom of Kajabi's page, so a fresh page paints the old design for a moment before this script runs
+     (the theme's head is closed to us: Kajabi's code editor is a paid extra). Where the browser can, the next member page is
+     loaded and rebuilt in the background as soon as its link is hovered or pressed, so it opens already in the new look.
+     Chrome and Edge do this; other browsers ignore it. */
+  function speculate() {
+    try {
+      if (!(HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules'))) return;
+      var sp = d.createElement('script'); sp.type = 'speculationrules';
+      sp.textContent = JSON.stringify({ prerender: [{ where: { and: [
+        { href_matches: ['/products/*', '/library', '/blog', '/blog/*'] },
+        { not: { href_matches: ['/products/communities/*', '/logout*', '/*\\?*newlook=*'] } }
+      ] }, eagerness: 'moderate' }] });
+      d.head.appendChild(sp);
+    } catch (e) {}
+  }
   function start() {
     css.then(function () {
       return build().then(function () { kajabiStyles(false); }).then(function () { return addJS(CDN + 'site.js?v=' + VER); })
         /* the ambassadors' send page (a hidden lesson): the lesson index, then the page itself */
         .then(function () { return d.querySelector('[data-coap-send]') ? addJS(CDN + 'members/coap-index.js?v=' + VER).then(function () { return addJS(CDN + 'members/send.js?v=' + VER); }) : null; })
-        .then(function () { requestAnimationFrame(uncloak); });
+        .then(function () { requestAnimationFrame(uncloak); speculate(); });
     }).catch(undo);
   }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
