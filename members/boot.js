@@ -549,6 +549,12 @@
       } else hero.appendChild(use);
       use.removeAttribute('style'); use.removeAttribute('class'); use.removeAttribute('width'); use.removeAttribute('height'); hero.hidden = false;
     }
+    /* Kajabi's editor indents with blockquotes: one that holds only photographs is not a quotation, so its photographs come out */
+    $$('blockquote', art).forEach(function (q) {
+      if (txt(q) || !$('img', q)) return;
+      while (q.firstChild) q.parentNode.insertBefore(q.firstChild, q);
+      q.parentNode.removeChild(q);
+    });
     /* headings: "1. Something" becomes a numbered heading and a line in the contents list */
     var heads = [];
     [].slice.call(art.children).forEach(function (el) {
