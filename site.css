@@ -1427,3 +1427,6 @@ html[data-area="member"] .hdr{box-shadow:none}
 .hdr .menu.mm .mm-foot{margin-top:10px}
 .hdr .menu.mm .mm-foot a{justify-content:center}
 .hdr .menu.mm .mm-foot a > svg{margin-inline:0}
+
+.hdr .menu.mm a.up,.hdr .menu.mm a.up:hover{background:linear-gradient(100deg,#11161f,#222b39)}
+.hdr .menu.mm a.up:hover{background:linear-gradient(100deg,#1a212d,#2e394b)}
