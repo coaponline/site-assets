@@ -224,7 +224,7 @@
       function put(src) { if (src) fig.insertAdjacentHTML('afterbegin', '<img src="' + esc(src) + '" alt="" loading="lazy">'); }
       if (known[h]) return put(known[h]);
       queue = queue.then(function () { return fetchDoc(h); }).then(function (doc) {
-        var im = doc && ($('.dd-cover img', doc) || $('section.dd img', doc)), src = im ? im.getAttribute('src') : '';
+        var im = doc && ($('.dd-cover img', doc) || $('section.dd img', doc) || $('.post-body img', doc)), src = im ? im.getAttribute('src') : '';
         if (!src) return;
         known[h] = src; try { localStorage.setItem('coap-dd-thumbs', JSON.stringify(known)); } catch (e) {}
         put(src);
