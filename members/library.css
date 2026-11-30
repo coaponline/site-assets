@@ -2,7 +2,7 @@
 /* library only. Every rule starts with .lb */
 body[data-page="library"]{background:var(--white)}
 .lib{padding-block:22px 40px}
-.lb-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:18px}
+.lb-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:18px;padding:0;min-height:0}
 .lb-top h1{margin:0;font-size:clamp(38px,4vw,54px);line-height:.9}
 .lb-top .seg{flex-wrap:wrap;margin-top:16px}
 .lb-k{display:block;margin:0 0 10px;font-size:14px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
@@ -62,7 +62,7 @@ body[data-page="library"]{background:var(--white)}
 [data-who]:not(.on){display:none!important}
 @media(max-width:699px){.lb-cohort .lb-addr{display:none}}
 /* Someone who isn't a member: no members' tabs, live bar or members' footer (the Kajabi header script does the same check). */
-html.lb-cust .hdr nav,html.lb-cust .hdr .postbtn,html.lb-cust .annc,html.lb-cust .ftr .cols{display:none!important}
+html.lb-cust .hdr nav,html.lb-cust .hdr .postbtn,html.lb-cust .annc,html.lb-cust .ftr .cols,html.lb-cust .ftr .mf{display:none!important}
 @media(min-width:700px){
   .lib{padding-block:30px 56px}
   .lb-doors.two{grid-template-columns:1fr 1fr}
