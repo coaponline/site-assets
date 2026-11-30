@@ -180,7 +180,6 @@
         } else if (sh.key === 'tutorials' || sh.key === 'deep-dives') {
           var dive = sh.key === 'deep-dives', c0 = sh.cats[0], every = [];
           sh.cats.forEach(function (c) { every = every.concat(data[c.id].items.filter(function (x) { return !x.isSub; })); });
-          every.reverse();
           note = dive ? n + ' so far, a new one every Sunday' : 'Weekly aviation insight. A new one every Tuesday';
           body = (dive ? '<div class="dd-who"><span class="dd-av" aria-hidden="true">SW</span><p><b>Steven Wilson</b> <i class="tier amb">Ambassador</i><br>Step-by-step edits in Lightroom and Photoshop, written for members. Ask him anything in the comments on each one.</p></div>' : '') +
             '<div class="ln-cards">' + every.slice(0, 6).map(function (x) { return card(x.href, x.img, x.title, '', x.p); }).join('') + '</div>' +

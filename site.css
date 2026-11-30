@@ -1407,3 +1407,23 @@ html[data-area="member"] .hdr{box-shadow:none}
   html[data-area="member"] .hdr .find kbd{display:inline-flex!important;margin-left:auto;height:auto;min-width:0;padding:5px 7px;border-radius:8px;box-shadow:none;font-size:12.5px;letter-spacing:.02em}
 }
 @media(prefers-reduced-motion:reduce){.ng-ta{transition:none}}
+
+/* ACCOUNT MENU, laid out like the community's: paper card, headed groups, the Gear Discounts card, Log out centred at the foot */
+.hdr .menu.mm{width:348px;max-width:calc(100vw - 24px);max-height:calc(100dvh - var(--hdr-h,76px) - 24px);overflow-y:auto;overscroll-behavior:contain;background:var(--paper);border-radius:var(--r);padding:16px 10px 12px;gap:2px}
+.hdr .menu.mm h3{margin:12px 0 0;padding:0 14px;font:800 14px/1.4 var(--body);color:var(--soft);letter-spacing:0;text-transform:none}
+.hdr .menu.mm .lvl{padding:0 14px 2px}
+.hdr .menu.mm .lvl + h3{margin-top:8px}
+.hdr .menu.mm a{min-height:52px;padding:8px 12px;gap:14px;border-radius:14px;font:700 17px/1.3 var(--body)}
+.hdr .menu.mm a > svg{margin-inline:7px}
+.hdr .menu.mm a:hover,.hdr .menu.mm a[aria-current="page"]{background:rgba(17,20,27,.06)}
+.hdr .menu.mm a.mm-card{min-height:68px;margin:2px 0 4px;padding:10px 14px 10px 12px;border-radius:16px;background:#f1dfb9}
+.hdr .menu.mm a.mm-card:hover{background:#ecd3a0}
+.hdr .menu.mm .mm-art{flex:none;display:grid;place-items:center;width:40px;height:40px}
+.hdr .menu.mm .mm-art svg{width:36px;height:36px;margin:0;overflow:visible;filter:drop-shadow(0 1.5px 1.5px rgba(11,17,24,.28))}
+.hdr .menu.mm a.mm-card > span{display:grid;gap:2px;min-width:0}
+.hdr .menu.mm a.mm-card b{font:800 17px/1.25 var(--body);color:var(--ink)}
+.hdr .menu.mm a.mm-card small{font:600 14.5px/1.3 var(--body);color:#7a5210}
+.hdr .menu.mm a.up{margin:6px 0 0;border-radius:12px;padding:13px 14px}
+.hdr .menu.mm .mm-foot{margin-top:10px}
+.hdr .menu.mm .mm-foot a{justify-content:center}
+.hdr .menu.mm .mm-foot a > svg{margin-inline:0}
