@@ -143,7 +143,7 @@
       })
     };
   }
-  var LSHELVES = [['shoot', 'Shoot it', /shoot/i], ['edit', 'Edit it', /edit like|create like/i], ['show', 'Show it', /showcase|write like/i], ['replays', 'Replays', /replay/i], ['guides', 'Guides', /[\s\S]/]];
+  var LSHELVES = [['shoot', 'Shoot it', /shoot/i], ['edit', 'Edit it', /edit like|create like/i], ['show', 'Show it', /showcase|write like/i], ['replays', 'Replays', /replay/i], ['tutorials', 'Tutorials', /tutorial/i], ['deep-dives', 'Deep dives', /deep dive/i], ['guides', 'Guides', /[\s\S]/]];
   function stateText(done, total) { return !done ? 'Not started' : done >= total ? 'Watched' : done + ' of ' + total; }
   function coursePage(o, prodTitle) {
     var sub = txt($('.dashboard-welcome-subtitle')), all = +((sub.match(/(\d+)\s*%/) || [0, 0])[1]);
@@ -177,6 +177,14 @@
                 return '<li><a href="' + esc(s.href) + '"><span class="el-tick' + (x.p >= 100 ? ' done' : '') + '"></span>' + esc(nm(s.title)) + '<small>' + s.posts.length + '</small></a></li>';
               }).join('') + '</ol>' : '') + '</div></div>';
           }).join('') + '</div>';
+        } else if (sh.key === 'tutorials' || sh.key === 'deep-dives') {
+          var dive = sh.key === 'deep-dives', c0 = sh.cats[0], every = [];
+          sh.cats.forEach(function (c) { every = every.concat(data[c.id].items.filter(function (x) { return !x.isSub; })); });
+          every.reverse();
+          note = dive ? n + ' so far, a new one every Sunday' : 'Weekly aviation insight. A new one every Tuesday';
+          body = (dive ? '<div class="dd-who"><span class="dd-av" aria-hidden="true">SW</span><p><b>Steven Wilson</b> <i class="tier amb">Ambassador</i><br>Step-by-step edits in Lightroom and Photoshop, written for members. Ask him anything in the comments on each one.</p></div>' : '') +
+            '<div class="ln-cards">' + every.slice(0, 6).map(function (x) { return card(x.href, x.img, x.title, '', x.p); }).join('') + '</div>' +
+            (every.length > 6 ? '<p class="dd-all"><a class="tlink" href="' + esc(c0.href) + '">See all ' + every.length + ' ' + (dive ? 'deep dives' : 'tutorials') + '</a></p>' : '');
         } else {
           var cards = [];
           sh.cats.forEach(function (c) {
@@ -191,7 +199,7 @@
       }).join('');
       var doors = shelves.length > 1 ? '<div class="ln-pick"><h2 class="caps" id="ln-pick-t">Browse the learning</h2><p>Pick one to see what\'s in it.</p></div><nav class="ln-doors" aria-labelledby="ln-pick-t">' + shelves.map(function (sh) {
         var c = sh.cats[0], n = sh.cats.reduce(function (t, x) { return t + x.posts.length; }, 0);
-        return '<a href="#' + sh.key + '" data-shelf="' + sh.key + '">' + (cimg[c.id] ? '<img src="' + esc(cimg[c.id]) + '" alt="" loading="lazy">' : '') + '<span><b>' + esc(sh.title) + '</b><small>' + n + ' ' + (sh.key === 'replays' ? 'replays' : 'lessons') + '</small></span></a>';
+        return '<a href="#' + sh.key + '" data-shelf="' + sh.key + '">' + (LR ? '<img class="bdg" src="' + CDN + 'members/doors/' + sh.key + '.svg" alt="">' : cimg[c.id] ? '<img src="' + esc(cimg[c.id]) + '" alt="" loading="lazy">' : '') + '<span><b>' + esc(sh.title) + '</b><small>' + n + ' ' + (sh.key === 'replays' ? 'replays' : sh.key === 'tutorials' ? 'tutorials' : sh.key === 'deep-dives' ? 'deep dives' : 'lessons') + '</small></span></a>';
       }).join('') + '</nav>' : '';
       var rp = o.posts.filter(function (p) { return p.href === rhref; })[0], rx = imgOf[rhref] || {};
       var go = resume ? '<a class="ln-go el-dark" href="' + esc(rhref) + '" id="resume"><figure class="el-ph">' + (rx.img ? '<img src="' + esc(rx.img) + '" alt="">' : '') + '</figure>' +

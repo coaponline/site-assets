@@ -201,3 +201,13 @@ html.js .el-main > section[id] > .ln-h{justify-content:flex-end;margin-top:-6px}
   .ln-doors{grid-template-columns:repeat(3,minmax(0,1fr))!important;border-radius:26px!important}
   .ln-doors a{border-radius:20px!important}
 }
+
+/* shelf badges, and the tutorials and deep dives shelves (from the mock) */
+.ln-doors a > img.bdg{object-fit:contain;filter:none;opacity:1;border-radius:50%}
+.ln-doors a[aria-current="true"] > img.bdg{box-shadow:0 0 0 3px var(--gold)}
+.dd-who{display:flex;align-items:center;gap:14px;margin:-2px 0 16px}
+.dd-who p{margin:0;font-size:16.5px;line-height:1.5;color:var(--text)}
+.dd-who b{color:var(--ink)}
+.dd-who .dd-av{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,#232a38,#0b0e14);box-shadow:inset 0 0 0 2px var(--gold);color:var(--gold-soft);font:900 italic 22px/1 var(--cond)}
+.dd-all{margin:14px 0 0;font-weight:700}
+@media(min-width:1100px){.ln-doors{grid-template-columns:repeat(4,minmax(0,1fr))!important;border-radius:26px!important}.ln-doors a{border-radius:20px!important}}
