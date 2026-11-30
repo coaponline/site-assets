@@ -579,7 +579,7 @@
     heads.forEach(function (h) {
       var slug = BLOG_GUIDES[h.t.toLowerCase().replace(/[^a-z ]/g, '').trim()]; if (!slug) return;
       var ps = [], n = h.el.nextElementSibling;
-      while (n && n.tagName === 'P' && ps.length < 3) { ps.push(n); n = n.nextElementSibling; }
+      while (n && n.tagName === 'P' && ps.length < 3 && !/^Inside COAP Online\b/.test(txt(n))) { ps.push(n); if ($('a[href]', n)) break; n = n.nextElementSibling; }
       var link = null, words = [];
       ps.forEach(function (p) { var a = $('a[href]', p); if (a && !link) link = a.getAttribute('href'); if (!a || txt(p).length > 90) words.push(p.innerHTML); });
       if (!link || !words.length) return;
