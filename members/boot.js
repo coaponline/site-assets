@@ -412,12 +412,14 @@
      The article moves Kajabi's post body into the mock's layout: numbered headings and a contents list,
      photographs shown whole, a guide mention as a card, the members' line as a note.
      Kajabi's old opt-in form, its Accelerator button and its exit pop-up are not carried over. */
-  var BLOG_GROUPS = { tut: 'Tutorial', trip: 'Trip report', talk: 'Kit and opinion' };
-  function blogGroup(tags) {
+  var BLOG_GROUPS = { tut: 'Tutorial', trip: 'Trip report', talk: 'Kit and opinion', win: 'Winner spotlight', '': 'Article' };
+  /* Kajabi's tags to the three tabs. A post with no tag sits under Everything only. */
+  function blogGroup(tags, title) {
     var t = (tags || []).join('|').toLowerCase();
     if (/relentless pursuit|trip report/.test(t)) return 'trip';
+    if (/tutorial|editing|technique/.test(t)) return 'tut';
     if (/hot topics|user reviews|review|opinion/.test(t)) return 'talk';
-    return 'tut';
+    return /winner spotlight/i.test(title || '') ? 'win' : '';
   }
   /* the old "Tutorial Tuesday" cover graphics, used on many posts: never shown, the post gets the plain tile (or its own first photograph) */
   var BLOG_COVERS = ['31d9b40d17887059721325b0ac213b88.jpg', '258d7d8b-b54f-4d3f-9c05-c0a46f868f66.jpg', 'atsApp_Image_2026-02-03_at_18.49.15.jpeg'];
@@ -434,8 +436,8 @@
       var a = $('a.blog-listing__title', el) || $('.blog-listing__media a', el); if (!a) return null;
       var slug = rel(a.getAttribute('href')).replace(/[?#].*$/, '').replace(/^\/blog\//, '').replace(/\/+$/, '');
       var img = $('.blog-listing__media img', el), tags = $$('.blog-listing__tags a', el).map(function (x) { return txt(x); });
-      var g = blogGroup(tags);
-      return { s: slug, t: txt($('a.blog-listing__title', el)) || txt(a), i: img ? (img.getAttribute('src') || '') : '', g: g, k: BLOG_GROUPS[g],
+      var ttl = txt($('a.blog-listing__title', el)) || txt(a), g = blogGroup(tags, ttl);
+      return { s: slug, t: ttl, i: img ? (img.getAttribute('src') || '') : '', g: g, k: BLOG_GROUPS[g],
         d: txt($('.blog-listing__date', el)), x: txt($('.blog-listing__content', el)).slice(0, 190) };
     }).filter(function (p) { return p && p.s && p.t; });
   }
@@ -518,7 +520,7 @@
   }
   function postPage() {
     var title = txt($('h1.blog-post-body__title')) || d.title, date = txt($('.blog-post-body__date'));
-    var tags = $$('.blog-post-body__tags a').map(function (x) { return txt(x); }), g = blogGroup(tags);
+    var tags = $$('.blog-post-body__tags a').map(function (x) { return txt(x); }), g = blogGroup(tags, title);
     var body = $('.blog-post-body__content'); if (!body) throw new Error('no blog post body');
     var mins = Math.max(1, Math.round(txt(body).split(/\s+/).length / 220));
     return '<section class="sec"><div class="wrap">' +
@@ -533,7 +535,7 @@
   }
   function postStart(main) {
     var src = $('.blog-post-body__content'), art = $('.bp-body', main), hero = $('.bp-hero', main), toc = $('.bp-toc', main);
-    var tags = $$('.blog-post-body__tags a').map(function (x) { return txt(x); }), g = blogGroup(tags);
+    var tags = $$('.blog-post-body__tags a').map(function (x) { return txt(x); }), g = blogGroup(tags, txt($('h1', main)));
     /* the large photograph: Kajabi's post image, or else the first photograph in the post */
     var lead = $('.blog-post-body__media img');
     while (src.firstChild) art.appendChild(src.firstChild);
