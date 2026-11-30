@@ -381,7 +381,7 @@
       '<a class="credit" href="https://kolab.social/post/31079" target="_blank" rel="noopener">Philip L Jackson, on K&#333;lab</a>' +
       '<div class="wrap lg-grid"><div class="lg-form"><h1 class="caps h-lg">Log in</h1><div data-kjb-slot="flash"></div><div data-kjb-slot="form"></div>' +
       '<div class="lg-new"><b>Not a member yet?</b><p>The Academy is the way in. Cohort 3 starts Mon 1 February 2027.</p>' +
-      '<div class="row"><a class="btn dark sm" href="' + ROUTE_ACADEMY + '">See the Academy</a><a class="tlink" href="' + ROUTE_WORKSHOP + '">Free workshop</a></div></div></div>' +
+      '<div class="row"><a class="btn dark sm" href="' + ROUTE_ACADEMY + '">See the Academy</a><a class="tlink" href="' + PUBLIC['index.html'] + '#top-form">Free guide</a></div></div></div>' +
       '<div class="lg-after"><span class="eyebrow">After you log in</span><p class="lede">You land on your library, with everything you\'ve bought.</p>' +
       '<ul class="lg-five" aria-label="What\'s in your library"><li><i data-icon="grid"></i>Your courses and guides</li><li><i data-icon="people"></i>The Merge, for members</li><li><i data-icon="flag"></i>Your cohort, for the Academy</li></ul></div>' +
       '</div></section>';
