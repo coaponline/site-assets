@@ -1,0 +1,98 @@
+/* From the site mock: blog-post.html and blog.html page styles, copied as they are. */
+/* blog-post.html only. Prefix: bp- */
+.bp-top{padding:clamp(28px,5vw,56px) 0 0}
+.bp-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700;font-size:16px;color:var(--ink);text-decoration:none}
+.bp-back:hover{color:var(--gold-d)}
+.bp-top h1{font-size:clamp(44px,6.6vw,92px);line-height:.9;font-style:italic;font-weight:900;transform:skewX(-8deg);transform-origin:left bottom;margin:18px 0 16px;max-width:14ch}
+.bp-meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:16px;font-weight:600;color:var(--soft);margin:0}
+.bp-hero{margin:26px 0 0;border-radius:var(--r-l);overflow:hidden;background:var(--night);box-shadow:var(--sh-s)}
+.bp-hero img{display:block;width:100%;height:auto}
+.bp-cols{display:grid;gap:28px;padding:34px 0 0}
+.bp-toc{background:var(--white);border-radius:var(--r);box-shadow:var(--sh-s);padding:18px 18px 12px}
+.bp-toc h2{font:800 14px/1 var(--body);letter-spacing:.07em;text-transform:uppercase;color:var(--gold-d);margin:0 0 8px}
+.bp-toc ol{list-style:none;margin:0;padding:0}
+.bp-toc a{display:flex;gap:12px;align-items:baseline;padding:9px 0;font-weight:600;font-size:16px;line-height:1.3;color:var(--ink);text-decoration:none;border-top:1px solid rgba(10,14,22,.07)}
+.bp-toc li:first-child a{border-top:0}
+.bp-toc a:hover{color:var(--gold-d)}
+.bp-toc i,.bp-body h2 i{font:900 italic 1em/1 var(--cond);color:var(--gold-d)}
+.bp-toc i{font-size:20px;min-width:14px}
+.bp-body{max-width:700px;font-size:clamp(18px,1.5vw,19.5px);line-height:1.65;color:var(--text)}
+.bp-body > p{margin:0 0 20px}
+.bp-body .bp-lead{font-size:clamp(20px,1.9vw,23px);line-height:1.5;color:var(--ink)}
+.bp-body h2{display:flex;gap:16px;align-items:baseline;font-family:var(--cond);font-weight:800;text-transform:uppercase;font-size:clamp(30px,3.2vw,40px);line-height:1;color:var(--ink);margin:40px 0 12px;scroll-margin-top:90px}
+.bp-body h2 i{font-size:1.5em;transform:skewX(-8deg)}
+.bp-body figure{margin:28px 0;border-radius:var(--r);overflow:hidden;background:var(--night)}
+.bp-body figure img{display:block;width:100%;height:auto}
+.bp-guide{display:grid;grid-template-columns:110px 1fr;gap:20px;align-items:center;margin:44px 0 20px;padding:20px;border-radius:var(--r-l);background:var(--night);color:#d6dbe4}
+.bp-guide img{width:100%;height:auto;border-radius:6px;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.bp-guide small{font:800 13px/1 var(--body);letter-spacing:.07em;text-transform:uppercase;color:var(--gold-soft)}
+.bp-guide b{display:block;font-family:var(--cond);font-weight:800;text-transform:uppercase;font-size:34px;line-height:1;color:#fff;margin:6px 0 8px}
+.bp-guide p{margin:0 0 14px;font-size:16.5px;line-height:1.5}
+.bp-mem{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:var(--r);background:var(--gold-tint);color:var(--ink);font-size:17px;line-height:1.5}
+.bp-mem svg{flex:none;width:22px;height:22px;margin-top:3px;color:var(--gold-d)}
+.bp-next{padding:56px 0 0}
+.bp-next h2{font-size:clamp(32px,3.4vw,44px);line-height:1;margin:0 0 16px}
+@media(min-width:620px){.bp-guide{grid-template-columns:150px 1fr;padding:26px 28px}}
+@media(min-width:1020px){.bp-cols{grid-template-columns:270px minmax(0,700px);gap:64px;justify-content:start}.bp-toc{position:sticky;top:96px;align-self:start}}
+/* blog.html only. Prefix: bl- */
+.bl-hero{padding:clamp(40px,6vw,72px) 0 22px}
+.bl-hero h1{font-size:clamp(52px,8vw,108px);line-height:.88;font-style:italic;font-weight:900;transform:skewX(-8deg);transform-origin:left bottom;margin:14px 0 14px}
+.bl-hero h1 em{font:inherit;color:var(--gold-d)}
+.bl-hero p{font-size:clamp(18px,1.7vw,21px);max-width:34em;color:var(--text);margin:0}
+.bl-find{display:flex;align-items:center;gap:10px;max-width:560px;margin-top:22px;background:var(--white);border-radius:999px;padding:6px 8px 6px 18px;box-shadow:var(--sh-s)}
+.bl-find svg{width:20px;height:20px;color:var(--soft)}
+.bl-find input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:17px;padding:10px 0;color:var(--ink)}
+.bl-find input:focus{outline:none}
+.bl-find:focus-within{box-shadow:0 0 0 3px var(--gold),var(--sh-s)}
+.bl-top{display:grid;grid-template-columns:minmax(0,1fr);border-radius:var(--r-l);overflow:hidden;background:var(--night);color:#d6dbe4;text-decoration:none;box-shadow:var(--sh-s);margin:8px 0 30px}
+.bl-top img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.bl-top span.t{display:grid;gap:12px;justify-items:start;padding:24px}
+.bl-top b{font-family:var(--cond);font-weight:800;text-transform:uppercase;font-size:clamp(32px,3.6vw,48px);line-height:.95;color:#fff}
+.bl-top p{margin:0;font-size:17px;line-height:1.5}
+.bl-top small{font-weight:700;color:var(--gold-soft);font-size:15px}
+@media(min-width:900px){.bl-top{grid-template-columns:7fr 5fr;align-items:center}.bl-top img{height:100%;aspect-ratio:auto;min-height:340px}}
+.bl-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.bl-tabs button{min-height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--white);box-shadow:var(--sh-s);font:700 16px var(--body);color:var(--ink);cursor:pointer}
+.bl-tabs button small{margin-left:6px;color:var(--soft);font-weight:700}
+.bl-tabs button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.bl-tabs button[aria-pressed="true"] small{color:var(--gold-soft)}
+.bl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.bl-c{display:grid;grid-template-rows:auto 1fr;border-radius:var(--r);overflow:hidden;background:var(--white);box-shadow:var(--sh-s);text-decoration:none;color:var(--ink);transition:transform .2s,box-shadow .2s}
+.bl-c:hover{transform:translateY(-3px);box-shadow:var(--sh)}
+.bl-c figure{margin:0;aspect-ratio:3/2;background:var(--paper);overflow:hidden}
+.bl-c img{width:100%;height:100%;object-fit:cover}
+.bl-c .pad{display:grid;gap:8px;align-content:start;padding:14px 16px 18px}
+.bl-c .k{font:800 13px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--gold-d)}
+.bl-c .k.trip{color:var(--mb1,#0f7fa0)}
+.bl-c b{font-family:var(--cond);font-weight:800;text-transform:uppercase;font-size:25px;line-height:1}
+.bl-c p{margin:0;font-size:15.5px;line-height:1.45;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bl-c small{font-size:14px;font-weight:600;color:var(--soft)}
+.bl-nt{position:relative;display:grid;place-items:end start;width:100%;height:100%;padding:16px;background:linear-gradient(150deg,#1c2433,#0b0e14);overflow:hidden}
+.bl-nt::after{content:"";position:absolute;top:-20%;bottom:-20%;right:-10%;width:55%;transform:skewX(-14deg);opacity:.35;background:linear-gradient(180deg,transparent 0 10%,var(--gold) 10% 24%,transparent 24% 34%,var(--gold-d) 34% 44%,transparent 44%)}
+.bl-nt b{position:relative;z-index:1;font:900 italic 30px/.9 var(--cond)!important;text-transform:uppercase;color:var(--gold-soft)!important;transform:skewX(-8deg);max-width:8ch}
+.bl-nt.big{min-height:300px}.bl-nt.big b{font-size:clamp(48px,5vw,72px)!important}
+.bl-more{display:flex;justify-content:center;margin:26px 0 0}
+.bl-none{font-size:18px;color:var(--soft)}
+.bl-cta{margin-top:44px;border-radius:var(--r-l);background:var(--white);box-shadow:var(--sh-s);padding:26px;display:grid;gap:12px;justify-items:start}
+.bl-cta h2{font-size:clamp(32px,3.4vw,44px);line-height:1}
+.bl-cta p{margin:0;font-size:17.5px;max-width:36em}
+@media(prefers-reduced-motion:reduce){.bl-c:hover{transform:none}}
+
+/* Kajabi build only (members/boot.js): what the mock did not need */
+.bp-top .bp-tag{display:flex;width:max-content;margin-top:14px}
+.bp-cols.one{display:block}
+.bp-body h2.plain{display:block}
+.bp-body h3,.bp-body h4{font-family:var(--cond);font-weight:800;text-transform:uppercase;font-size:clamp(24px,2.4vw,30px);line-height:1.05;color:var(--ink);margin:32px 0 10px}
+.bp-body ul,.bp-body ol{margin:0 0 20px;padding-left:1.3em}
+.bp-body li{margin:0 0 8px}
+.bp-body a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}
+.bp-body a.btn{text-decoration:none;color:#1a1205}
+.bp-body blockquote{margin:28px 0;padding:4px 0 4px 20px;border-left:4px solid var(--gold);font-size:1.08em;color:var(--ink)}
+.bp-body figure a{display:block}
+.bp-body figure.bp-video{aspect-ratio:16/9;position:relative}
+.bp-body figure.bp-video > *{position:absolute;inset:0;width:100%!important;height:100%!important;padding:0!important;border:0}
+.bp-guide.bl-free{margin:44px 0 0;max-width:760px}
+.bp-guide .btn{text-decoration:none}
+/* Kajabi's exit pop-up and its backdrop never show on the new blog */
+html.coap-nl #section-exit_pop,html.coap-nl #exit-pop,html.coap-nl .exit-pop,html.coap-nl .modal-backdrop,html.coap-nl .modal__overlay{display:none!important}
+html.coap-nl body.coap-nl-on{overflow:auto!important;position:static!important}

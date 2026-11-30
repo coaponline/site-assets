@@ -19,6 +19,8 @@
   }
   else if (P === '/library') kind = 'library';
   else if (P === '/login') kind = 'login';
+  else if (P === '/blog') kind = 'blog';
+  else if (/^\/blog\/[^/]+$/.test(P)) kind = 'post';
   if (!kind) { uncloak(); return; }
   var LR = prod === 'learning-resources';          /* the Lessons course: its modules are grouped under the mock's shelves */
 
@@ -404,6 +406,194 @@
     if (gg) { gg.className = 'btn block line lg-google'; f.insertAdjacentElement('afterend', gg); }   /* Google sign-in, if it's switched on in Kajabi */
   }
 
+  /* ---------- the blog: blog.html (index) and blog-post.html (article), both public ----------
+     Kajabi still serves every post at its own address with its own text, so search traffic is kept.
+     The index reads Kajabi's own listing pages (12 posts each) and joins them into one searchable list.
+     The article moves Kajabi's post body into the mock's layout: numbered headings and a contents list,
+     photographs shown whole, a guide mention as a card, the members' line as a note.
+     Kajabi's old opt-in form, its Accelerator button and its exit pop-up are not carried over. */
+  var BLOG_GROUPS = { tut: 'Tutorial', trip: 'Trip report', talk: 'Kit and opinion' };
+  function blogGroup(tags) {
+    var t = (tags || []).join('|').toLowerCase();
+    if (/relentless pursuit|trip report/.test(t)) return 'trip';
+    if (/hot topics|user reviews|review|opinion/.test(t)) return 'talk';
+    return 'tut';
+  }
+  function blogListings(root) {
+    return $$('.blog-listing', root).map(function (el) {
+      var a = $('a.blog-listing__title', el) || $('.blog-listing__media a', el); if (!a) return null;
+      var slug = rel(a.getAttribute('href')).replace(/[?#].*$/, '').replace(/^\/blog\//, '').replace(/\/+$/, '');
+      var img = $('.blog-listing__media img', el), tags = $$('.blog-listing__tags a', el).map(function (x) { return txt(x); });
+      var g = blogGroup(tags);
+      return { s: slug, t: txt($('a.blog-listing__title', el)) || txt(a), i: img ? (img.getAttribute('src') || '') : '', g: g, k: BLOG_GROUPS[g],
+        d: txt($('.blog-listing__date', el)), x: txt($('.blog-listing__content', el)).slice(0, 190) };
+    }).filter(function (p) { return p && p.s && p.t; });
+  }
+  function blogCard(p) {
+    return '<a class="bl-c" href="/blog/' + esc(p.s) + '"><figure>' + (p.i ? '<img src="' + esc(p.i) + '" alt="" loading="lazy">' : '<span class="bl-nt"><b>' + esc(p.k) + '</b></span>') + '</figure>' +
+      '<span class="pad"><span class="k' + (p.g === 'trip' ? ' trip' : '') + '">' + esc(p.k) + '</span><b>' + esc(p.t) + '</b><p>' + esc(p.x) + '</p><small>' + esc(p.d) + '</small></span></a>';
+  }
+  /* the free guide, in place of Kajabi's old opt-in form: one card that leads to the sign-up on the home page */
+  function blogGuide() {
+    return '<div class="bp-guide bl-free"><img src="' + CDN + 'assets/guides/perfect-props.jpg" alt="The cover of the Perfect Props field guide" loading="lazy">' +
+      '<div><small>Free field guide</small><b>Perfect Props</b>' +
+      '<p>Learn the exact shutter speeds you need to nail perfect props for over 30 aircraft. Free, instant download!</p>' +
+      '<a class="btn sm" href="' + PUBLIC['index.html'] + '#top-form">Send me the guide</a></div></div>';
+  }
+  function blogPage() {
+    return '<section class="sec"><div class="wrap">' +
+      '<div class="bl-hero"><p class="mtag gold"><b>The COAP blog</b><span>Free</span></p>' +
+      '<h1 class="caps">Tutorials and <em>trip reports</em></h1><p id="bl-count">Articles from Rich, Tom and the members.</p>' +
+      '<label class="bl-find"><i data-icon="search"></i><input type="search" id="bl-q" placeholder="Search the articles, for example night or Duxford" aria-label="Search the articles"></label></div>' +
+      '<div id="bl-top"></div>' +
+      '<div class="bl-tabs" role="group" aria-label="Show">' +
+      [['all', 'Everything'], ['tut', 'Tutorials'], ['trip', 'Trip reports'], ['talk', 'Kit and opinion']].map(function (b, i) {
+        return '<button type="button" data-g="' + b[0] + '" aria-pressed="' + (i ? 'false' : 'true') + '">' + b[1] + '<small></small></button>'; }).join('') + '</div>' +
+      '<div class="bl-grid" id="bl-grid"></div><p class="bl-none" id="bl-none" hidden>Nothing matches that. Try another word.</p>' +
+      '<div class="bl-more" hidden><button class="btn ghost" type="button" id="bl-more">Show more</button></div>' +
+      blogGuide() + '</div></section>';
+  }
+  /* every listing page, a few at a time, kept for half an hour so a second visit is instant */
+  function blogAll(first, onMore) {
+    var KEY = 'coap-blog-1', all = first.slice(), seen = {};
+    all.forEach(function (p) { seen[p.s] = 1; });
+    try { var c = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+      if (c && Date.now() - c.at < 18e5 && c.list && c.list.length >= all.length && (!all.length || c.list[0].s === all[0].s)) { onMore(c.list, true); return; } } catch (e) {}
+    var page = first.length ? 2 : 1, stop = false;
+    function one(n) {
+      return fetch('/blog?page=' + n, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (h) {
+        var got = blogListings(new DOMParser().parseFromString(h, 'text/html')).filter(function (p) { return !seen[p.s]; });
+        if (!got.length) { stop = true; return; }
+        got.forEach(function (p) { seen[p.s] = 1; }); return got;
+      }).catch(function () { stop = true; });
+    }
+    (function next() {
+      if (stop || page > 40) { try { sessionStorage.setItem(KEY, JSON.stringify({ at: Date.now(), list: all })); } catch (e) {} onMore(all, true); return; }
+      var ns = [page, page + 1, page + 2]; page += 3;
+      Promise.all(ns.map(one)).then(function (rs) { rs.forEach(function (g) { if (g) all = all.concat(g); }); onMore(all, false); next(); });
+    })();
+  }
+  function blogStart(main) {
+    var qs = location.search, filtered = /[?&](tag|q|page)=/.test(qs);
+    var list = filtered ? [] : blogListings(d), g = 'all', shown = 18;
+    var grid = $('#bl-grid', main), q = $('#bl-q', main), more = $('#bl-more', main), none = $('#bl-none', main), top = $('#bl-top', main), count = $('#bl-count', main);
+    var tq = qs.match(/[?&]q=([^&]*)/), tt = qs.match(/[?&]tag=([^&]*)/);
+    if (tq) try { q.value = decodeURIComponent(tq[1].replace(/\+/g, ' ')); } catch (e) {}
+    if (tt) try { g = blogGroup([decodeURIComponent(tt[1].replace(/\+/g, ' '))]); } catch (e) {}
+    function draw(done) {
+      var w = q.value.trim().toLowerCase(), lead = !w && g === 'all' ? list[0] : null;
+      var rows = list.filter(function (p) { return p !== lead && (g === 'all' || p.g === g) && (!w || (p.t + ' ' + p.x).toLowerCase().indexOf(w) > -1); });
+      top.innerHTML = lead ? '<a class="bl-top" href="/blog/' + esc(lead.s) + '">' + (lead.i ? '<img src="' + esc(lead.i) + '" alt="">' : '<span class="bl-nt big"><b>' + esc(lead.k) + '</b></span>') +
+        '<span class="t"><small>Latest, ' + esc(lead.d) + '</small><b>' + esc(lead.t) + '</b><p>' + esc(lead.x) + '</p><span class="btn sm">Read it</span></span></a>' : '';
+      grid.innerHTML = rows.slice(0, shown).map(blogCard).join('');
+      more.parentNode.hidden = rows.length <= shown; none.hidden = rows.length > 0 || !done;
+      $$('.bl-tabs button', main).forEach(function (b) {
+        var k = b.getAttribute('data-g'); b.setAttribute('aria-pressed', k === g ? 'true' : 'false');
+        $('small', b).textContent = done ? (k === 'all' ? list.length : list.filter(function (p) { return p.g === k; }).length) : '';
+      });
+      if (done && list.length) count.textContent = list.length + ' articles from Rich, Tom and the members.';
+    }
+    var finished = false;
+    $$('.bl-tabs button', main).forEach(function (b) { b.addEventListener('click', function () { g = b.getAttribute('data-g'); shown = 18; draw(finished); }); });
+    q.addEventListener('input', function () { shown = 18; draw(finished); });
+    more.addEventListener('click', function () { shown += 18; draw(finished); });
+    draw(false);
+    blogAll(list, function (all, done) { list = all; finished = done; draw(done); });
+  }
+
+  var BLOG_GUIDES = { 'own the night': 'own-the-night', 'own the scene': 'own-the-scene', 'own the show': 'own-the-show' };
+  function longDate(s) {
+    var M = { Jan: 'January', Feb: 'February', Mar: 'March', Apr: 'April', May: 'May', Jun: 'June', Jul: 'July', Aug: 'August', Sep: 'September', Oct: 'October', Nov: 'November', Dec: 'December' };
+    var r = (s || '').match(/^([A-Z][a-z]{2})[a-z]*\s+(\d{1,2}),\s*(\d{4})$/); return r && M[r[1]] ? (+r[2]) + ' ' + M[r[1]] + ' ' + r[3] : (s || '');
+  }
+  function postPage() {
+    var title = txt($('h1.blog-post-body__title')) || d.title, date = txt($('.blog-post-body__date'));
+    var tags = $$('.blog-post-body__tags a').map(function (x) { return txt(x); }), g = blogGroup(tags);
+    var body = $('.blog-post-body__content'); if (!body) throw new Error('no blog post body');
+    var mins = Math.max(1, Math.round(txt(body).split(/\s+/).length / 220));
+    return '<section class="sec"><div class="wrap">' +
+      '<div class="bp-top"><a class="bp-back" href="/blog"><i data-icon="back"></i>All articles</a>' +
+      '<p class="mtag gold bp-tag"><b>' + esc(BLOG_GROUPS[g]) + '</b><span>Free</span></p>' +
+      '<h1 class="caps">' + esc(title) + '</h1>' +
+      '<p class="bp-meta">' + (date ? '<span>' + esc(longDate(date)) + '</span>' : '') + '<span>' + mins + ' minute read</span></p>' +
+      '<figure class="bp-hero" hidden></figure></div>' +
+      '<div class="bp-cols"><nav class="bp-toc" aria-label="In this article" hidden><h2>In this article</h2><ol></ol></nav><article class="bp-body"></article></div>' +
+      '<div class="bp-next" hidden><h2 class="caps">Keep reading</h2><div class="bl-grid" id="bp-more"></div></div>' +
+      blogGuide() + '</div></section>';
+  }
+  function postStart(main) {
+    var src = $('.blog-post-body__content'), art = $('.bp-body', main), hero = $('.bp-hero', main), toc = $('.bp-toc', main);
+    var tags = $$('.blog-post-body__tags a').map(function (x) { return txt(x); }), g = blogGroup(tags);
+    function base(u) { return (u || '').split('?')[0].split('/').pop(); }
+    /* the large photograph: Kajabi's post image, or else the first photograph in the post */
+    var lead = $('.blog-post-body__media img');
+    while (src.firstChild) art.appendChild(src.firstChild);
+    var firstImg = $('img', art);
+    if (lead || firstImg) {
+      var use = lead || firstImg, holder = firstImg && firstImg.closest('p,figure,div');
+      if (firstImg && (!lead || base(lead.getAttribute('src')) === base(firstImg.getAttribute('src')))) {
+        if (holder && holder !== art && !txt(holder)) holder.parentNode.removeChild(holder); else if (!lead) firstImg.parentNode.removeChild(firstImg);
+      }
+      use.removeAttribute('style'); use.removeAttribute('class'); hero.appendChild(use); hero.hidden = false;
+    }
+    /* headings: "1. Something" becomes a numbered heading and a line in the contents list */
+    var heads = [];
+    [].slice.call(art.children).forEach(function (el) {
+      var t = txt(el), isH = /^H[1-6]$/.test(el.tagName);
+      var boldOnly = el.tagName === 'P' && t && t.length < 90 && el.children.length === 1 && /^(STRONG|B)$/.test(el.children[0].tagName) && txt(el.children[0]) === t;
+      if (!isH && !boldOnly) return;
+      if (!t) { el.parentNode.removeChild(el); return; }
+      var num = t.match(/^(\d{1,2})[.)]\s+(.+)$/), h = d.createElement('h2');
+      if (num) { var i = d.createElement('i'); i.textContent = num[1]; h.appendChild(i); h.appendChild(d.createTextNode(num[2])); }
+      else h.textContent = t;
+      h.id = 's' + (heads.length + 1); if (!num) h.className = 'plain';
+      el.parentNode.replaceChild(h, el); heads.push({ el: h, n: num ? num[1] : '', t: num ? num[2] : t });
+    });
+    /* the first paragraph reads as the introduction */
+    var p1 = [].filter.call(art.children, function (el) { return el.tagName === 'P' && txt(el); })[0]; if (p1) p1.classList.add('bp-lead');
+    /* photographs and videos get their own block, shown whole */
+    $$('img', art).forEach(function (im) {
+      im.removeAttribute('style'); im.removeAttribute('width'); im.removeAttribute('height'); im.setAttribute('loading', 'lazy');
+      var par = im.parentNode, f = d.createElement('figure');
+      if (par.tagName === 'A' && par.children.length === 1) { im = par; par = par.parentNode; }
+      if (par.tagName === 'FIGURE') return;
+      par.insertBefore(f, im); f.appendChild(im);
+      if (par !== art && par.tagName === 'P' && !txt(par)) { art.insertBefore(f, par); par.parentNode.removeChild(par); }
+    });
+    $$('iframe, .kjb-video-responsive, .wistia_responsive_padding, video', art).forEach(function (v) {
+      if (v.closest('.bp-video')) return;
+      var f = d.createElement('figure'); f.className = 'bp-video'; v.parentNode.insertBefore(f, v); f.appendChild(v);
+    });
+    /* a guide's own section becomes the guide card; the members' line becomes the note */
+    heads.forEach(function (h) {
+      var slug = BLOG_GUIDES[h.t.toLowerCase().replace(/[^a-z ]/g, '').trim()]; if (!slug) return;
+      var ps = [], n = h.el.nextElementSibling;
+      while (n && n.tagName === 'P' && ps.length < 3) { ps.push(n); n = n.nextElementSibling; }
+      var link = null, words = [];
+      ps.forEach(function (p) { var a = $('a[href]', p); if (a && !link) link = a.getAttribute('href'); if (!a || txt(p).length > 90) words.push(p.innerHTML); });
+      if (!link || !words.length) return;
+      var card = d.createElement('div'); card.className = 'bp-guide';
+      card.innerHTML = '<img src="' + CDN + 'assets/guides/' + slug + '.jpg" alt="The cover of the ' + esc(h.t) + ' guide" loading="lazy"><div><small>Field guide</small><b>' + esc(h.t) + '</b><p>' + words[0] + '</p><a class="btn sm" href="' + esc(link) + '">Get the guide</a></div>';
+      h.el.parentNode.insertBefore(card, h.el); ps.forEach(function (p) { p.parentNode.removeChild(p); }); h.el.parentNode.removeChild(h.el); h.gone = true;
+    });
+    $$('p', art).forEach(function (p) {
+      if (p.parentNode !== art || !/^Inside COAP Online\b/.test(txt(p))) return;
+      p.className = 'bp-mem'; p.innerHTML = '<i data-icon="lock"></i><span>' + p.innerHTML + '</span>';
+    });
+    heads = heads.filter(function (h) { return !h.gone; });
+    if (heads.length >= 3) {
+      $('ol', toc).innerHTML = heads.map(function (h) { return '<li><a href="#' + h.el.id + '">' + (h.n ? '<i>' + esc(h.n) + '</i>' : '') + esc(h.t) + '</a></li>'; }).join('');
+      toc.hidden = false;
+    } else $('.bp-cols', main).classList.add('one');
+    /* three more of the same kind, newest first */
+    fetch('/blog', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (h) {
+      var me = P.replace(/^\/blog\//, ''), all = blogListings(new DOMParser().parseFromString(h, 'text/html')).filter(function (p) { return p.s !== me; });
+      var same = all.filter(function (p) { return p.g === g; }), pick = (same.length >= 3 ? same : all).slice(0, 3);
+      if (!pick.length) return;
+      $('#bp-more', main).innerHTML = pick.map(blogCard).join(''); $('.bp-next', main).hidden = false;
+    }).catch(function () {});
+  }
+
   /* ---------- put it together ---------- */
   function build() {
     /* the ambassadors' send page: drawn whatever the course theme (the Ambassadors course is on Premier) */
@@ -416,6 +606,16 @@
       d.body.setAttribute('data-area', 'member'); d.body.setAttribute('data-page', 'learn'); d.body.setAttribute('data-nosubnav', '');
       d.body.classList.add('coap-nl-on');
       d.title = 'Write a deep dive | COAP Online';
+      return Promise.resolve();
+    }
+    if (kind === 'blog' || kind === 'post') {
+      var bm = d.createElement('main'); bm.id = 'coap-main';
+      bm.innerHTML = kind === 'blog' ? blogPage() : postPage();
+      [].forEach.call(d.body.children, function (c) { c.setAttribute('data-kjb-hide', ''); });
+      d.body.appendChild(bm);
+      if (kind === 'blog') blogStart(bm); else postStart(bm);
+      d.body.setAttribute('data-area', 'public'); d.body.setAttribute('data-page', 'blog'); d.body.setAttribute('data-nosubnav', '');
+      d.body.classList.add('coap-nl-on');
       return Promise.resolve();
     }
     var o = outline();
@@ -542,12 +742,12 @@
       'live.html': '/products/learning-resources', 'course.html': '/products/learning-resources', 'lesson.html': '/products/learning-resources'
     }
   };
-  if (kind === 'login') for (var k in PUBLIC) window.COAP_SITE.routes[k] = PUBLIC[k];
+  if (kind === 'login' || kind === 'blog' || kind === 'post') { for (var k in PUBLIC) window.COAP_SITE.routes[k] = PUBLIC[k]; if (kind !== 'login') window.COAP_SITE.member = false; }
 
   var css = Promise.all([
     addCSS('https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800;900&family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap'),
     addCSS(CDN + 'site.css?v=' + VER), addCSS(CDN + 'members/el.css?v=' + VER),
-    addCSS(CDN + 'members/' + ({ course: 'learn', module: 'course', lesson: 'lesson', library: 'library', login: 'login' })[kind] + '.css?v=' + VER), addCSS(CDN + 'members/members.css?v=' + VER)
+    addCSS(CDN + 'members/' + ({ course: 'learn', module: 'course', lesson: 'lesson', library: 'library', login: 'login', blog: 'blog', post: 'blog' })[kind] + '.css?v=' + VER), addCSS(CDN + 'members/members.css?v=' + VER)
   ].concat(kind === 'lesson' ? [addCSS(CDN + 'members/tutorial.css?v=' + VER), addCSS(CDN + 'members/deepdive.css?v=' + VER)] : []));
   function start() {
     css.then(function () {
