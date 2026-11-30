@@ -87,6 +87,11 @@
     { key: 'about',     label: 'About',       href: 'about.html' }
   ];
   var PUBLIC_CTA = { key: 'workshop', label: 'Free workshop', href: 'workshop-optin.html' };
+  /* HELD FOR LAUNCH (Tom, 30 Nov 2026): these public pages stay drafts on Kajabi, so the live header and footer don't link to them.
+     Take a page out of this list when it is published and its links come back. */
+  var HELD = LIVE ? ['workshop-optin.html', 'community-preview.html'] : [];
+  function held(href) { return HELD.indexOf(String(href).split('#')[0]) > -1; }
+  if (HELD.length) PUBLIC_NAV = PUBLIC_NAV.filter(function (it) { return !held(it.href); });
   var MEMBER_NAV = [
     { key: 'home',      label: 'The Merge', href: 'home.html',      icon: 'home',     desc: 'This week, the posts and the shots' },
     { key: 'shots',     label: 'Shots',     href: 'shots.html',     icon: 'camera',   desc: 'Every shot members have put up' },
@@ -265,7 +270,7 @@
       '<a href="' + link('partners.html#caj') + '" aria-label="Combat Aircraft Journal, on the partners page"><img class="caj" src="' + asset('logo-caj.png') + '" alt="Combat Aircraft Journal" height="34"></a></div>';
   }
   function footerHTML() {
-    var L = function (label, href) { return '<li><a href="' + link(href) + '">' + label + '</a></li>'; };
+    var L = function (label, href) { return held(href) ? '' : '<li><a href="' + link(href) + '">' + label + '</a></li>'; };
     var base_ = '<div class="base"><span>&copy; 2027 COAP Online, the Centre of Aviation Photography</span>' + (LIVE ? '' : '<span><a href="' + link('map.html') + '">Site map for Rich and Tom</a></span>') + '</div>';
     if (view !== 'out') {
       /* Member footer: The Merge's badge and line, one Find box, three short lists. The header already carries the tabs, so no tiles here. */
