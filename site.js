@@ -89,7 +89,7 @@
   var PUBLIC_CTA = { key: 'workshop', label: 'Free workshop', href: 'workshop-optin.html' };
   /* HELD FOR LAUNCH (Tom, 30 Nov 2026): these public pages stay drafts on Kajabi, so the live header and footer don't link to them.
      Take a page out of this list when it is published and its links come back. */
-  var HELD = LIVE ? ['workshop-optin.html', 'community-preview.html'] : [];
+  var HELD = LIVE ? ['workshop-optin.html', 'community-preview.html', 'partners.html'] : [];
   function held(href) { return HELD.indexOf(String(href).split('#')[0]) > -1; }
   if (HELD.length) PUBLIC_NAV = PUBLIC_NAV.filter(function (it) { return !held(it.href); });
   var MEMBER_NAV = [
@@ -931,7 +931,7 @@
   }
   function qfSearch(q) {
     var who = view === 'out' ? 'p' : 'm';
-    var pool = INDEX.filter(function (e) { return !e.a || e.a === who; });
+    var pool = INDEX.filter(function (e) { return (!e.a || e.a === who) && !held(e.h); });
     var words = q.toLowerCase().replace(/ō/g, 'o').split(/\s+/).filter(Boolean);
     if (!words.length) return pool.filter(function (e) { return e.k === 'Page' || e.k === 'Live'; }).slice(0, 14);
     var hits = [];
@@ -1171,7 +1171,22 @@
     });
   }
 
-  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', ready); else ready();
+  function unlinkHeld() {
+    if (!HELD.length) return;
+    var paths = HELD.map(function (f) { return String(link(f)).split('#')[0]; });
+    [].forEach.call(d.querySelectorAll('a[href]'), function (el) {
+      if (el.closest('[data-coap-shell]')) return;
+      var h = (el.getAttribute('href') || '').split('#')[0].split('?')[0];
+      if (paths.indexOf(h) < 0 && HELD.indexOf(h) < 0) return;
+      var li = el.closest('li');
+      if (!el.querySelector('img') && li && li.querySelectorAll('a').length === 1) { li.parentNode.removeChild(li); return; }
+      var sp = d.createElement('span'); sp.className = el.className;
+      while (el.firstChild) sp.appendChild(el.firstChild);
+      el.parentNode.replaceChild(sp, el);
+    });
+  }
+  function readyAll() { ready(); try { unlinkHeld(); } catch (e) {} }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', readyAll); else readyAll();
 
   window.COAP = {
     facts: FACTS, icon: icon, setView: setView,
