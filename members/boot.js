@@ -788,12 +788,15 @@
     'free-props-thanks.html': '/new-free-guide', 'map.html#blog': '/blog', 'map.html#store': '/store', 'map.html#terms': '/privacy-terms', 'map.html': '/new-home',
     'login.html': '/login', 'signin.html': '/login'
   };
+  /* the community (The Merge, Inspire, Missions, Events) runs on its own address */
+  var COMMUNITY = 'https://community.coaponline.com';
   window.COAP_SITE = {
     live: true, assets: CDN + 'assets/', member: true,
     routes: {
-      'home.html': '/library', 'learn.html': '/products/learning-resources', 'library.html': '/library', 'login.html': '/login',
-      'perks.html': '/clifton', 'account.html': '/settings/account', 'shots.html': '/library', 'challenge.html': '/library',
-      'challenge-academy.html': '/library', 'high-roller.html': '/library', 'wings.html': '/library', 'my-academy.html': '/library',
+      'home.html': COMMUNITY + '/', 'inspire.html': COMMUNITY + '/inspire', 'shots.html': COMMUNITY + '/shots', 'learn.html#live': COMMUNITY + '/events',
+      'learn.html': '/products/learning-resources', 'library.html': '/library', 'login.html': '/login',
+      'perks.html': '/clifton', 'account.html': '/settings/account', 'challenge.html': COMMUNITY + '/shots',
+      'challenge-academy.html': COMMUNITY + '/shots', 'high-roller.html': COMMUNITY + '/shots', 'wings.html': '/library', 'my-academy.html': '/library',
       'live.html': '/products/learning-resources', 'course.html': '/products/learning-resources', 'lesson.html': '/products/learning-resources'
     }
   };

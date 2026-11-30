@@ -94,22 +94,20 @@
   if (HELD.length) PUBLIC_NAV = PUBLIC_NAV.filter(function (it) { return !held(it.href); });
   var MEMBER_NAV = [
     { key: 'home',      label: 'The Merge', href: 'home.html',      icon: 'home',     desc: 'This week, the posts and the shots' },
-    { key: 'shots',     label: 'Shots',     href: 'shots.html',     icon: 'camera',   desc: 'Every shot members have put up' },
+    /* The same five tabs, in the same order, as the finished community header on community.coaponline.com (30 Nov 2026). */
+    { key: 'inspire',   label: 'Inspire',   href: 'inspire.html',   icon: 'star',     desc: 'The best shots members have put up' },
+    { key: 'shots',     label: 'Missions',  href: 'shots.html',     icon: 'camera',   desc: 'The challenge, High Roller and feedback' },
+    { key: 'learn',     label: 'Learn',     href: 'learn.html',     icon: 'play',     desc: 'Lessons, live evenings and replays' },
     /* Events: the same tab as the community site on K\u014dlab (test.community.coaponline.com, 15 Nov). It opens the Live shelf in Learn. */
     { key: 'live',      label: 'Events',    href: 'learn.html#live', icon: 'calendar', desc: 'The live evenings, with Zoom links' },
-    { key: 'learn',     label: 'Learn',     href: 'learn.html',     icon: 'play',     desc: 'Lessons, live evenings and replays' },
     /* No Challenges or High Roller tabs (Tom, 14 Nov): both are rounds, not places. Their briefs and entries sit at the top of Shots,
        their tutorials in Learn, and an open round shows in the bar under the header. */
-    { key: 'extras',    label: 'Extras',    href: 'perks.html',     icon: 'tag',      desc: 'Member discounts and COAP Wings', also: ['perks', 'wings', 'blog'], kids: [
-      { key: 'perks', label: 'Gear Discounts',  href: 'perks.html', icon: 'tag',  desc: 'Member prices at Clifton Cameras' },
-      { key: 'wings', label: 'COAP Wings', href: 'wings.html', icon: 'plane', desc: 'Trips and shoots, with member discounts' },
-      { key: 'blog', label: 'Articles', href: 'blog.html', icon: 'book', desc: 'Tutorials and trip reports, free for everyone' }
-    ] }
   ];
   var MEMBER_MENU = [
     { key: 'my-academy', label: 'My Academy',     href: 'my-academy.html', icon: 'flag', desc: 'The weekly lesson and brief' },
-    { key: 'perks',      label: 'Gear Discounts',      href: 'perks.html',      icon: 'tag',  desc: 'Member prices at Clifton Cameras', phone: 1 },
-    { key: 'wings',      label: 'COAP Wings',     href: 'wings.html',      icon: 'plane', desc: 'Trips and shoots, with member discounts', phone: 1 },
+    { key: 'perks',      label: 'Gear Discounts',      href: 'perks.html',      icon: 'tag',  desc: 'Member prices at Clifton Cameras' },
+    { key: 'wings',      label: 'COAP Wings',     href: 'wings.html',      icon: 'plane', desc: 'Trips and shoots, with member discounts' },
+    { key: 'blog',       label: 'Articles',       href: 'blog.html',       icon: 'book', desc: 'Tutorials and trip reports, free for everyone' },
     { key: 'library',    label: 'Everything you own', href: 'library.html#owned', icon: 'grid', desc: 'Every course and guide you\'ve bought' },
     { key: 'account',    label: 'Account',        href: 'account.html',    icon: 'user', desc: 'Details, billing and help' }
   ];
@@ -196,7 +194,7 @@
     return '<a href="' + link(item.href) + '" data-nav="' + item.href.replace(/[#?].*$/, '').replace(/^.*\//, '') + '"' + (cur ? ' aria-current="page"' : '') + '>' + (inner || item.label) + '</a>';   /* data-nav: the badge CSS finds the tab by its page, even when Kajabi routes the link */
   }
   function findBtn() {
-    return '<button class="find" type="button" data-quickfind aria-label="Quick find: search every page, lesson, live session and answer">' + icon('search') + '<span>Find</span><kbd aria-hidden="true">/</kbd></button>';
+    return '<button class="find" type="button" data-quickfind aria-label="Quick find: search every page, lesson, live session and answer">' + icon('search') + (view !== 'out' ? '<span>Search</span><kbd aria-hidden="true">\u2318K</kbd>' : '<span>Find</span><kbd aria-hidden="true">/</kbd>') + '</button>';
   }
   function headerHTML() {
     var member = view !== 'out';
@@ -242,7 +240,8 @@
   function navArt(key) {
     if (key === 'home') return '<img class="ng-patch" src="' + asset('merge-patch.webp') + '" alt="">';
     if (key === 'shots') return '<span class="ng-prints" aria-hidden="true"><img src="' + asset('kolab/k-05.webp') + '" alt=""><img src="' + asset('kolab/k-20.webp') + '" alt=""><img src="' + asset('kolab/k-12.webp') + '" alt=""></span>';
-    if (key === 'live') { var w = (FACTS['month.workshop'] || 'Thu 11 Feb').split(' '); return '<span class="ng-cal" aria-hidden="true"><small>' + (w[2] || 'Feb').replace(',', '') + '</small><b>' + (w[1] || '11') + '</b></span>'; }
+    if (key === 'inspire') return '<span class="ng-ta" aria-hidden="true"><svg viewBox="0 0 28 28" focusable="false"><g transform="rotate(-8 12.5 15.5)"><rect x="2.6" y="7.6" width="19" height="15.6" rx="2" fill="#fff"/><rect x="4.3" y="9.3" width="15.6" height="12.2" rx=".9" fill="var(--mb2,#1198b8)"/><path d="M4.3 17.8l4.3-3.4 3.3 2.4 2.8-1.9 5.2 3.7v2a.9.9 0 0 1-.9.9H5.2a.9.9 0 0 1-.9-.9z" fill="var(--mnight,#0b1118)"/></g><path d="M21.4 1.8c.55 3.2 1.65 4.3 4.85 4.85-3.2.55-4.3 1.65-4.85 4.85-.55-3.2-1.65-4.3-4.85-4.85 3.2-.55 4.3-1.65 4.85-4.85z" fill="var(--gold)"/><path d="M24.9 12.2c.24 1.4.72 1.88 2.1 2.1-1.38.24-1.86.72-2.1 2.1-.24-1.38-.72-1.86-2.1-2.1 1.38-.22 1.86-.7 2.1-2.1z" fill="var(--gold-soft)"/></svg></span>';
+    if (key === 'live') { var w = (FACTS['month.workshop'] || 'Thu 11 Feb').split(' '); if (LIVE) { var now = new Date(); w = ['', String(now.getDate()), ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][now.getMonth()]]; } return '<span class="ng-cal" aria-hidden="true"><small>' + (w[2] || 'Feb').replace(',', '') + '</small><b>' + (w[1] || '11') + '</b></span>'; }
     if (key === 'learn') return '<span class="ng-lesson" aria-hidden="true"><img src="' + asset('nav-learn-workshop.webp') + '" alt=""><i class="ng-play"></i><i class="ng-bar"></i></span>';
     return '';
   }
