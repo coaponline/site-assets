@@ -102,3 +102,4 @@ html.coap-nl body.coap-nl-on{overflow:auto!important;position:static!important}
 /* The first section sits close under the header on the blog index and on an article (the site's section padding left a tall empty band) */
 #coap-main > .sec:first-child{padding-top:clamp(14px,2.4vw,30px)}
 .bp-top{padding-top:0}
+.bl-hero{padding-top:clamp(14px,2.4vw,28px)}
