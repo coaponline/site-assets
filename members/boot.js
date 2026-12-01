@@ -894,7 +894,7 @@
   var ROUTE_ACADEMY = '/academy', ROUTE_SHOTS = '/library', ROUTE_WORKSHOP = '/new-workshop';   /* live since 1 Dec 2026; workshop, community and partners are still drafts */
   var PUBLIC = {
     'academy.html': ROUTE_ACADEMY, 'workshop-optin.html': ROUTE_WORKSHOP, 'index.html': '/', 'lessons.html': '/learning', 'learning.html': '/learning',
-    'community-preview.html': '/new-community', 'about.html': '/about', 'partners.html': '/new-partners', 'guides.html': '/guides',
+    'community-preview.html': '/new-community', 'about.html': '/about-us', 'partners.html': '/new-partners', 'guides.html': '/guides',
     'free-props-thanks.html': '/free-guide', 'map.html#blog': '/blog', 'map.html#store': '/store', 'map.html#terms': '/privacy-terms', 'map.html': '/',
     'login.html': '/login', 'signin.html': '/login'
   };

@@ -2,7 +2,7 @@
    carries the draft addresses until each page is rebuilt and pushed (kajabi-build/build.py, LIVE_SLUGS), so links are corrected here.
    Workshop, community and partners are still drafts and keep their /new- addresses. Safe to delete once every page is rebuilt. */
 (function () {
-  var M = { '/new-home': '/', '/new-academy': '/academy', '/new-lessons': '/learning', '/new-about': '/about', '/new-guides': '/guides', '/new-free-guide': '/free-guide' };
+  var M = { '/new-home': '/', '/new-academy': '/academy', '/new-lessons': '/learning', '/new-about': '/about-us', '/new-guides': '/guides', '/new-free-guide': '/free-guide' };
   function fix(h) {
     var m = /^(?:https?:\/\/www\.coaponline\.com)?(\/new-[a-z-]+)([?#].*)?$/.exec(h || '');
     if (!m || !M[m[1]]) return h;
