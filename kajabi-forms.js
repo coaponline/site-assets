@@ -10,8 +10,14 @@
   }
   var C = window.COAP_SITE;
   if (C && C.routes) for (var k in C.routes) if (typeof C.routes[k] === 'string') C.routes[k] = fix(C.routes[k]);
+  /* the pages still held as drafts: a link to the workshop becomes the free guide button, a link to the community or partners page is hidden */
   function sweep() {
-    [].forEach.call(document.querySelectorAll('a[href*="/new-"]'), function (a) { var h = a.getAttribute('href'), n = fix(h); if (n !== h) a.setAttribute('href', n); });
+    [].forEach.call(document.querySelectorAll('a[href*="/new-"]'), function (a) {
+      var h = a.getAttribute('href'), n = fix(h);
+      if (n !== h) { a.setAttribute('href', n); return; }
+      if (/\/new-workshop\b/.test(h)) { a.setAttribute('href', '/#top-form'); if (/^\s*Free workshop\s*$/i.test(a.textContent)) a.textContent = 'Free guide'; }
+      else if (/\/new-(community|partners)\b/.test(h)) a.style.display = 'none';
+    });
   }
   sweep();
   document.addEventListener('DOMContentLoaded', sweep);
