@@ -469,7 +469,8 @@
     return Promise.all([member, Promise.all(pages.map(fetchDoc))]).then(function (res) {
       var isMember = res[0], items = grab(d), seen = {};
       res[1].forEach(function (doc) { if (doc) items = items.concat(grab(doc)); });
-      items = items.filter(function (x) { if (seen[x.href]) return false; seen[x.href] = 1; return true; });
+      /* the old Kajabi community is not offered here: The Merge now lives on its own address */
+      items = items.filter(function (x) { if (seen[x.href] || /\/products\/communities\b/.test(x.href) || /^community$/i.test((x.title || '').trim())) return false; seen[x.href] = 1; return true; });
       if (!isMember) html.classList.add('lb-cust');
       var merge = '<a class="lb-merge" href="https://community.coaponline.com/"><img class="patch" src="' + CDN + 'assets/merge-patch.webp" alt="">' +
         '<span class="lb-addr"><i data-icon="people"></i>Members\' community</span><b>The Merge</b><span>Talk, shots, the challenge and High Roller.</span></a>';
