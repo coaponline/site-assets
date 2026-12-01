@@ -471,7 +471,7 @@
       res[1].forEach(function (doc) { if (doc) items = items.concat(grab(doc)); });
       items = items.filter(function (x) { if (seen[x.href]) return false; seen[x.href] = 1; return true; });
       if (!isMember) html.classList.add('lb-cust');
-      var merge = '<a class="lb-merge" href="/products/communities/v2/coaponline/home"><img class="patch" src="' + CDN + 'assets/merge-patch.webp" alt="">' +
+      var merge = '<a class="lb-merge" href="https://community.coaponline.com/"><img class="patch" src="' + CDN + 'assets/merge-patch.webp" alt="">' +
         '<span class="lb-addr"><i data-icon="people"></i>Members\' community</span><b>The Merge</b><span>Talk, shots, the challenge and High Roller.</span></a>';
       var h = '<div class="wrap"><div class="lb-top"><h1 class="caps">Your library</h1></div>';
       if (isMember) h += '<div id="doors" class="on" data-who="member"><div class="lb-doors on" data-who="member">' + merge + '</div></div>';
