@@ -98,3 +98,7 @@ html.coap-nl #section-exit_pop,html.coap-nl #exit-pop,html.coap-nl .exit-pop,htm
 html.coap-nl body.coap-nl-on{overflow:auto!important;position:static!important}
 .bl-topfig{display:block;min-height:300px}.bl-topfig img{display:block;width:100%;height:100%;object-fit:cover}
 .bl-topfig .bl-nt{min-height:300px}
+
+/* The first section sits close under the header on the blog index and on an article (the site's section padding left a tall empty band) */
+#coap-main > .sec:first-child{padding-top:clamp(14px,2.4vw,30px)}
+.bp-top{padding-top:0}
