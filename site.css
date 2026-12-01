@@ -1430,3 +1430,9 @@ html[data-area="member"] .hdr{box-shadow:none}
 
 .hdr .menu.mm a.up,.hdr .menu.mm a.up:hover{background:linear-gradient(100deg,#11161f,#222b39)}
 .hdr .menu.mm a.up:hover{background:linear-gradient(100deg,#1a212d,#2e394b)}
+
+/* The phone bar on the real site: one button back to the community */
+.tabs .tback{grid-column:1/-1;justify-self:center;display:inline-flex;grid-auto-flow:column;align-items:center;gap:8px;min-height:46px;margin:11px 0;padding:0 22px 0 14px;border-radius:999px;background:var(--ink);color:#fff;font-size:16px;font-weight:800}
+.tabs .tback i{width:auto;height:auto;background:none;display:inline-grid}
+.tabs .tback svg{width:20px;height:20px;color:var(--gold-soft)}
+.tabs .tback:active{transform:scale(.97)}

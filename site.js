@@ -261,6 +261,9 @@
     /* The phone bar sits where the community's does (community.coaponline.com: The Merge, Inspire, Post, Missions, Profile), so it
        doesn't jump between the two sites. Learn takes the middle, where the community has Post; You opens the account menu.
        Events is in the header and the menu, as it is on the community's phone bar. (1 Dec 2026) */
+    /* On the real site the community is a different address, so tabs that jump between the two only pretend to be one app.
+       There the phone bar is one button back to the community (Tom, 1 Dec 2026). The mock keeps the tabs. */
+    if (LIVE) return '<a class="tback" href="' + link('home.html') + '"><i>' + icon('prev') + '</i><span>Back to The Merge</span></a>';
     var by = {}; MEMBER_NAV.forEach(function (it) { by[it.key] = it; });
     var t = ['home', 'inspire', 'learn', 'shots'].filter(function (k) { return by[k]; }).map(function (k) { var it = by[k]; return a(it, area === 'member' && (page === it.key || (it.also && it.also.indexOf(page) > -1)), '<i>' + icon(it.icon) + '</i><span>' + it.label + '</span>'); });
     t.push('<a href="#you" data-you><i>' + icon('user') + '</i><span>You</span></a>');
