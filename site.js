@@ -258,8 +258,12 @@
     return '';
   }
   function tabsHTML() {
-    /* The phone bar has the community site's four: The Merge, Shots, Events, Learn. Extras sits in the You menu. */
-    var t = MEMBER_NAV.filter(function (it) { return it.key !== 'high-roller' && it.key !== 'extras'; }).map(function (it) { return a(it, area === 'member' && (page === it.key || (it.also && it.also.indexOf(page) > -1)), '<i>' + icon(it.icon) + '</i><span>' + it.label + '</span>'); });
+    /* The phone bar sits where the community's does (community.coaponline.com: The Merge, Inspire, Post, Missions, Profile), so it
+       doesn't jump between the two sites. Learn takes the middle, where the community has Post; You opens the account menu.
+       Events is in the header and the menu, as it is on the community's phone bar. (1 Dec 2026) */
+    var by = {}; MEMBER_NAV.forEach(function (it) { by[it.key] = it; });
+    var t = ['home', 'inspire', 'learn', 'shots'].filter(function (k) { return by[k]; }).map(function (k) { var it = by[k]; return a(it, area === 'member' && (page === it.key || (it.also && it.also.indexOf(page) > -1)), '<i>' + icon(it.icon) + '</i><span>' + it.label + '</span>'); });
+    t.push('<a href="#you" data-you><i>' + icon('user') + '</i><span>You</span></a>');
     return t.join('');
   }
   /* One Post button on every page. It asks what you're posting and sends you to the right place. */
@@ -418,6 +422,8 @@
     if (member && area !== 'owner') {
       if (!tabs) { tabs = d.createElement('nav'); tabs.setAttribute('data-site-tabs', ''); tabs.setAttribute('aria-label', 'Main, phone'); body.appendChild(tabs); }
       tabs.className = 'tabs'; tabs.hidden = false; tabs.innerHTML = tabsHTML();
+      /* You: open the account menu in the header */
+      if (!tabs.__you) { tabs.__you = 1; tabs.addEventListener('click', function (e) { var y = e.target.closest && e.target.closest('[data-you]'); if (!y) return; e.preventDefault(); e.stopPropagation(); var m = d.querySelector('.hdr details'); if (m) { m.open = !m.open; if (m.open) { var su = m.querySelector('summary'); if (su) su.focus(); } } }); }
       body.classList.add('has-tabs');
     } else { if (tabs) tabs.hidden = true; body.classList.remove('has-tabs'); }
 
