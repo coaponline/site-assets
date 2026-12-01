@@ -1348,7 +1348,7 @@ html.fx-lock{overflow:hidden}
   .mh.badge-left::before{left:calc(50% - 600px);transform:translate(0,-50%)}
 }
 
-/* Four phone tabs now Challenges and High Roller have gone (14 Nov) */
+/* Five phone tabs since Inspire joined (30 Nov): The Merge, Inspire, Missions, Learn, Events */
 .tabs{grid-template-columns:repeat(5,1fr)}
 /* The bar under the header while a High Roller round is open: gold, not the live red */
 .annc.hr{background:radial-gradient(420px 120px at 8% 50%,rgba(217,147,43,.38),rgba(217,147,43,0) 70%),linear-gradient(100deg,#0b1118,#1a1710 60%,#2a1f0c)}
