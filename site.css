@@ -1349,7 +1349,7 @@ html.fx-lock{overflow:hidden}
 }
 
 /* Four phone tabs now Challenges and High Roller have gone (14 Nov) */
-.tabs{grid-template-columns:repeat(4,1fr)}
+.tabs{grid-template-columns:repeat(5,1fr)}
 /* The bar under the header while a High Roller round is open: gold, not the live red */
 .annc.hr{background:radial-gradient(420px 120px at 8% 50%,rgba(217,147,43,.38),rgba(217,147,43,0) 70%),linear-gradient(100deg,#0b1118,#1a1710 60%,#2a1f0c)}
 .annc.hr .annc-tag{background:var(--gold);color:#1a1205;padding:4px 14px 4px 6px}
