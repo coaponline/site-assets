@@ -349,6 +349,77 @@
     return h;
   }
 
+  /* ---------- a written lesson (weekly tutorials, Steven's older deep dives) ----------
+     These are typed as plain paragraphs with bold lines for headings. Here they become an article: an opening line, one card per
+     heading, a number on each step, tips set apart, photographs at full width. Nothing is reworded. */
+  function article(body, o) {
+    var kids = [].slice.call(body.children);
+    function bare(el) { return txt(el).replace(/\s+/g, ' ').trim(); }
+    function boldOnly(el) {
+      if (el.querySelector('img,iframe,video,audio')) return false;
+      var c = el.cloneNode(true); [].forEach.call(c.querySelectorAll('strong,b'), function (b) { b.remove(); });
+      return !!el.querySelector('strong,b') && !c.textContent.replace(/[\s:.…]+/g, '');
+    }
+    /* empty lines out; a line that is only a photograph becomes a figure; "• " lines become a list */
+    kids.forEach(function (el) {
+      if (/^(P|DIV|H[1-6])$/.test(el.tagName) && !bare(el) && !el.querySelector('img,iframe,video,audio')) el.remove();
+    });
+    kids = [].slice.call(body.children);
+    var run = null;
+    kids.forEach(function (el) {
+      var t = bare(el);
+      if (el.tagName === 'P' && /^[•·▪]\s*/.test(t) && !el.querySelector('img')) {
+        if (!run) { run = d.createElement('ul'); body.insertBefore(run, el); }
+        var li = d.createElement('li'); li.innerHTML = el.innerHTML.replace(/^\s*(<[^>]+>\s*)*[•·▪]\s*/, '$1'); run.appendChild(li); el.remove(); return;
+      }
+      run = null;
+      if (el.tagName === 'P' && el.querySelector('img') && !t) {
+        var f = d.createElement('figure'); f.className = 'art-fig'; var im = el.querySelector('img'); im.removeAttribute('style'); f.appendChild(im);
+        body.replaceChild(f, el);
+      }
+    });
+    /* a link printed as its own address reads as the lesson's name instead */
+    [].forEach.call(body.querySelectorAll('a[href]'), function (a) {
+      var t = bare(a); if (!/^https?:\/\//.test(t)) return;
+      var id = idOf(a.getAttribute('href'), 'posts'), hit = id && o.posts.filter(function (x) { return idOf(x.href, 'posts') === id; })[0];
+      a.textContent = hit ? hit.title : t.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+      if (hit) a.setAttribute('href', hit.href);
+    });
+    /* headings: a line that is all bold and short. The first line of the lesson is its opening, never a heading. */
+    kids = [].slice.call(body.children);
+    var first = kids[0], out = d.createDocumentFragment(), sec = null, n = 0;
+    kids.forEach(function (el) {
+      var t = bare(el), isH = /^H[1-6]$/.test(el.tagName) || (el.tagName === 'P' && boldOnly(el));
+      var tip = el.tagName === 'P' && t.length < 420 && t.match(/^(top tip|tip|note|quick check|remember|a word of caution)\s*[:.…!]+\s*/i);
+      if (tip) {
+        /* the label comes off the front of the text, wherever the bold starts and stops */
+        var left = tip[0].length, w = d.createTreeWalker(el, 4, null), nd;
+        while (left > 0 && (nd = w.nextNode())) { var take = Math.min(left, nd.nodeValue.length); nd.nodeValue = nd.nodeValue.slice(take); left -= take; }
+        [].forEach.call(el.querySelectorAll('strong,b,em,u,i'), function (x) { if (!x.textContent.trim()) x.remove(); });
+        el.className = 'art-tip'; el.insertAdjacentHTML('afterbegin', '<b class="art-tl">' + esc(tip[1]) + '</b>');
+        (sec ? sec.lastChild : out).appendChild(el); return;
+      }
+      if (el === first && (el.tagName === 'P' || /^H[1-6]$/.test(el.tagName)) && t.length > 40) {
+        var l = d.createElement('p'); l.className = 'art-lede'; l.innerHTML = el.innerHTML.replace(/<\/?(strong|b)\b[^>]*>/gi, ''); out.appendChild(l); return;
+      }
+      if (isH && t.length <= 110) {
+        var m = t.match(/^(?:step\s*)?(\d{1,2})\s*[:.)]\s*(.+)$/i), sub = !m && sec && /^(mask|option|part)\s+\w{1,3}\b/i.test(t);
+        if (sub) { var h4 = d.createElement('h3'); h4.className = 'art-sub'; h4.textContent = t.replace(/[:.]$/, ''); sec.lastChild.appendChild(h4); return; }
+        sec = d.createElement('section'); sec.className = 'art-sec' + (m ? ' art-step' : ''); sec.id = 'a' + (++n);
+        sec.innerHTML = (m ? '<div class="art-n" aria-hidden="true">' + esc(m[1]) + '</div>' : '') + '<div class="art-b"><h2 class="caps">' + esc((m ? m[2] : t).replace(/[:.…]+$/, '')) + '</h2></div>';
+        out.appendChild(sec); return;
+      }
+      (sec ? sec.lastChild : out).appendChild(el);
+    });
+    /* a heading with nothing under it (it only introduces the steps that follow) stands on its own, not in a card */
+    [].forEach.call(out.querySelectorAll('.art-sec:not(.art-step)'), function (x) {
+      if (x.lastChild.children.length > 1) return;
+      var h = x.querySelector('h2'); h.className = 'caps art-h'; x.parentNode.replaceChild(h, x);
+    });
+    body.innerHTML = ''; body.appendChild(out);
+    body.className = 'ls-art';
+  }
+
   /* ---------- a challenge tutorial's working parts: the Try it slider (the same code as the mock), and Enter ---------- */
   function tutorial(main) {
     /* deep dives: the before and after you drag across */
@@ -746,7 +817,7 @@
     }
     var inner = kind === 'course' ? coursePage(o, prodTitle) : Promise.resolve(kind === 'module' ? modulePage(o, here) : lessonPage(o, here, parts));
     return inner.then(function (inn) {
-    main.innerHTML = kind === 'course' || (kind === 'lesson' && parts.tut) ? inn : '<div class="el">' + sideHTML(o, here, home, LR ? 'The library' : nm(prodTitle)) + '<div class="el-main">' + inn + '</div></div>';
+    main.innerHTML = kind === 'course' || (kind === 'lesson' && parts.tut && !parts.dd) ? inn : '<div class="el">' + sideHTML(o, here, home, LR ? 'The library' : nm(prodTitle)) + '<div class="el-main' + (kind === 'lesson' && parts.dd ? ' el-dd' : '') + '">' + inn + '</div></div>';
 
     /* hide everything Kajabi drew, then show ours */
     [].forEach.call(d.body.children, function (c) { c.setAttribute('data-kjb-hide', ''); });
@@ -763,6 +834,7 @@
         });
         var hr = slot('body').querySelector(':scope > hr:first-child'); if (hr) hr.remove();
         if (!slot('body').textContent.trim() && !slot('body').querySelector('img,iframe,audio,video')) slot('body').remove();
+        else if (!parts.tut && LR && here.cat && /tutorial|deep dive/i.test(here.cat.title)) article(slot('body'), o);
       }
       if (parts.tut) tutorial(main);
       if (parts.done && slot('done')) {

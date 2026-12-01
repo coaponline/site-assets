@@ -87,3 +87,18 @@
   .dd-adj div{grid-template-columns:96px 1fr;padding:9px 12px}
   .dd-ask{padding:18px}
 }
+
+/* a deep dive inside the library layout: the left bar stays, so the deep dive works in a narrower column */
+.el-dd .ls-tut-top,.el-dd .ls-tut-end{max-width:none;padding-inline:0}
+.el-dd .ls-tut-top{padding-top:0}
+.el-dd .ls-tut-end{padding-bottom:0}
+.el-dd .dd.sec{background:none;padding:0}
+.el-dd .dd > .wrap,.el-dd .dd .tu-wrap{max-width:none;padding-inline:0}
+.el-dd .dd .tu-wrap{grid-template-columns:minmax(0,1fr);gap:18px;padding-top:18px;padding-bottom:26px}
+.el-dd .dd .tu-side{position:static}
+.el-dd .ch-tut .tu-step,.el-dd .ch-tut .tu-box:not(.night){background:var(--white);box-shadow:var(--sh-s)}
+.el-dd .ch-tut .tu-toc i{background:var(--paper)}
+.el-dd .tu-toc{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.el-dd .dd-mast .dd-h{font-size:clamp(40px,4.6vw,72px)}
+@media(min-width:900px){.el-dd .dd .tu-side{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+@media(min-width:980px) and (max-width:1339px){.el-dd .dd-mast{grid-template-columns:minmax(0,1fr)}}

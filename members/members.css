@@ -82,3 +82,39 @@ a.ls-done[aria-pressed="true"]{background:var(--teal);color:#fff}
 .dd-send{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0 0}
 .dd-send[hidden]{display:none}
 .dd-send span{font-size:15px;font-weight:700;color:var(--soft)}
+
+/* ---------- a written lesson laid out as an article (boot.js article()): weekly tutorials and the older deep dives. Prefix: art- ---------- */
+.ls-rich p,.ls-rich ul,.ls-rich ol{margin:0}
+.ls-rich > * + *{margin-top:.9em}
+.ls-rich li + li{margin-top:.3em}
+.ls-art{display:grid;gap:18px;max-width:900px;font-size:18px;line-height:1.62;color:var(--text)}
+.ls-art p,.ls-art ul,.ls-art ol,.ls-art figure,.ls-art h2,.ls-art h3{margin:0}
+.ls-art a{color:var(--gold-d);font-weight:700;overflow-wrap:anywhere}
+.ls-art strong,.ls-art b{color:var(--ink)}
+.ls-art ul,.ls-art ol{padding-left:1.25em;display:grid;gap:7px}
+.ls-art li::marker{color:var(--gold-d);font-weight:800}
+.ls-art img{display:block;width:100%;height:auto;border-radius:var(--r)}
+.art-lede{font-family:var(--serif);font-size:clamp(23px,2.3vw,30px);line-height:1.25;color:var(--ink);max-width:30em}
+.art-lede + p{font-size:19px}
+.art-fig{border-radius:var(--r);overflow:hidden;background:var(--white);box-shadow:var(--sh-s)}
+.art-h{font-size:clamp(30px,3.2vw,42px);line-height:1;margin-top:14px!important}
+.art-sec{background:var(--white);border-radius:var(--r-l);box-shadow:var(--sh-s);padding:22px 20px;scroll-margin-top:calc(var(--hdr-h) + 16px)}
+.art-step{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px}
+.art-n{width:52px;height:52px;border-radius:50%;background:var(--gold);color:#1a1205;display:grid;place-items:center;font-family:var(--cond);font-weight:900;font-size:30px;line-height:1}
+.art-b{display:grid;gap:12px;min-width:0;align-content:start}
+.art-b > h2{font-size:clamp(26px,2.6vw,34px);line-height:1.02;color:var(--ink)}
+.art-step .art-b > h2{min-height:52px;display:flex;align-items:center}
+.art-sub{font-family:var(--cond);font-weight:800;text-transform:uppercase;font-size:23px;line-height:1.05;color:var(--ink);margin-top:8px!important}
+.art-tip{padding:14px 16px;border-radius:var(--r-s);background:var(--gold-tint);box-shadow:inset 4px 0 0 var(--gold);font-size:17px;line-height:1.55}
+.art-tl{font-family:var(--cond);font-weight:800;text-transform:uppercase;font-size:19px;margin-right:8px;color:var(--gold-d)!important}
+.art-sec .art-fig{box-shadow:0 0 0 1px rgba(17,20,27,.08)}
+@media(min-width:760px){.art-sec{padding:28px}.art-step{gap:22px}}
+@media(max-width:759px){
+  .ls-art{font-size:17px}
+  .art-step{display:block;padding:18px 16px}
+  .art-n{float:left;width:40px;height:40px;font-size:22px;margin:0 12px 4px 0}
+  .art-step .art-b{display:block}
+  .art-step .art-b > h2{min-height:40px}
+  .art-step .art-b > h2 + *{clear:left}
+  .art-step .art-b > * + *{margin-top:12px}
+}
