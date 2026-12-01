@@ -891,11 +891,11 @@
 
   /* The new public pages are still drafts at these addresses. On launch day they move to /academy, /workshop and so on:
      change these and PUBLIC below (the same list as kajabi-build/build.py ROUTES). */
-  var ROUTE_ACADEMY = '/new-academy', ROUTE_SHOTS = '/library', ROUTE_WORKSHOP = '/new-workshop';
+  var ROUTE_ACADEMY = '/academy', ROUTE_SHOTS = '/library', ROUTE_WORKSHOP = '/new-workshop';   /* live since 1 Dec 2026; workshop, community and partners are still drafts */
   var PUBLIC = {
-    'academy.html': ROUTE_ACADEMY, 'workshop-optin.html': ROUTE_WORKSHOP, 'index.html': '/new-home', 'lessons.html': '/new-lessons', 'learning.html': '/new-lessons',
-    'community-preview.html': '/new-community', 'about.html': '/new-about', 'partners.html': '/new-partners', 'guides.html': '/new-guides',
-    'free-props-thanks.html': '/new-free-guide', 'map.html#blog': '/blog', 'map.html#store': '/store', 'map.html#terms': '/privacy-terms', 'map.html': '/new-home',
+    'academy.html': ROUTE_ACADEMY, 'workshop-optin.html': ROUTE_WORKSHOP, 'index.html': '/', 'lessons.html': '/learning', 'learning.html': '/learning',
+    'community-preview.html': '/new-community', 'about.html': '/about', 'partners.html': '/new-partners', 'guides.html': '/guides',
+    'free-props-thanks.html': '/free-guide', 'map.html#blog': '/blog', 'map.html#store': '/store', 'map.html#terms': '/privacy-terms', 'map.html': '/',
     'login.html': '/login', 'signin.html': '/login'
   };
   /* the community (The Merge, Inspire, Missions, Events) runs on its own address */

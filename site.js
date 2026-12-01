@@ -1,3 +1,23 @@
+/* LAUNCH (1 Dec 2026): six public pages moved from their draft addresses to their real ones. The pages' own markup on Kajabi still
+   carries the draft addresses until each page is rebuilt and pushed (kajabi-build/build.py, LIVE_SLUGS), so links are corrected here.
+   Workshop, community and partners are still drafts and keep their /new- addresses. Safe to delete once every page is rebuilt. */
+(function () {
+  var M = { '/new-home': '/', '/new-academy': '/academy', '/new-lessons': '/learning', '/new-about': '/about', '/new-guides': '/guides', '/new-free-guide': '/free-guide' };
+  function fix(h) {
+    var m = /^(?:https?:\/\/www\.coaponline\.com)?(\/new-[a-z-]+)([?#].*)?$/.exec(h || '');
+    if (!m || !M[m[1]]) return h;
+    return (M[m[1]] === '/' ? '/' : M[m[1]]) + (m[2] || '');
+  }
+  var C = window.COAP_SITE;
+  if (C && C.routes) for (var k in C.routes) if (typeof C.routes[k] === 'string') C.routes[k] = fix(C.routes[k]);
+  function sweep() {
+    [].forEach.call(document.querySelectorAll('a[href*="/new-"]'), function (a) { var h = a.getAttribute('href'), n = fix(h); if (n !== h) a.setAttribute('href', n); });
+  }
+  sweep();
+  document.addEventListener('DOMContentLoaded', sweep);
+  window.addEventListener('load', sweep);
+  document.addEventListener('click', function (e) { var a = e.target && e.target.closest && e.target.closest('a[href*="/new-"]'); if (a) { var h = a.getAttribute('href'), n = fix(h); if (n !== h) a.setAttribute('href', n); } }, true);
+})();
 /* COAP Online 2027: shared behaviour for every page in /site.
    Load it in <head> with a plain <script src="site.js"></script> (no defer, no async).
    It does five things:
