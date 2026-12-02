@@ -23,6 +23,9 @@
   else if (/^\/blog\/[^/]+$/.test(P)) kind = 'post';
   else if (P === '/privacy-terms') kind = 'legal';
   if (!kind) { uncloak(); return; }
+  /* The Ambassadors course has one page that matters: the writing page. Kajabi sends people to the course's front page after they log in,
+     so the front page (and its one module) pass them straight on. */
+  if (prod === 'ambassadors' && !postId) { location.replace('/products/ambassadors/categories/2161118010/posts/2201939021' + location.hash); return; }
   var LR = prod === 'learning-resources';          /* the Lessons course: its modules are grouped under the mock's shelves */
 
   /* ---------- names: what the site says now (site/map.html, "Old name, new name") ---------- */
