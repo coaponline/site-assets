@@ -151,3 +151,9 @@
 .wb-ph li{cursor:default}
 .wb-b .wd-drop{background:var(--white)}
 .wb-b .wd-drop small{font-weight:600;font-size:14.5px}
+.wd-edb{justify-self:start;margin:6px 0 2px;min-height:38px;padding:0 16px;border-radius:999px;border:0;background:var(--gold-tint);color:var(--ink);font:700 14.5px var(--body);cursor:pointer}
+.wd-edb:hover{background:var(--gold);color:#1a1205}
+.wd-edb:disabled{opacity:.6;cursor:default}
+.wd-editing{margin:0;padding:14px 16px;border-radius:14px;background:var(--gold-tint);color:var(--ink);font-size:16px;line-height:1.45}
+.wd-editing b{display:block;font-weight:800}
+.wd-lb small{text-transform:none}
