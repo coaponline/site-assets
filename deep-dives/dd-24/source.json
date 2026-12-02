@@ -1,0 +1,17 @@
+{
+ "id": "20261116-191721-dd-24",
+ "series": "dd",
+ "no": 24,
+ "title": "Point Color and Range Masks in LR",
+ "text": "Deep Dive Sunday #24 – Point Color and Range Masks in LR\n\nFor this example I'll use a sunset photo of the Mi-24 taken on the COAP Poland Trip 2026. Refer to Before & after Images 1 & 2.  I've used various colour settings to demonstrate the technique.\n\nI'll purposely use the american spelling for color in this Tutorial due to the LR wording.\n\nRich & Tom explain most of this editing technique within the following Tutorial:\nEdit Like a Pro, Module 6 - The Final Touches\nUsing Range Masks To Isolate Where Adjustments Are Applied\nNote: The LR tool interface has been updated since the above Tutorial due to adobe updates although the technique is the same.\n\nThere are 3 main stages in this edit:\n- Edit using Global Point Color\n- Edit using Color Mask\n- Edit using Luminance Mask\n\nGlobal Point Color Edit\n1. Open your image in Lightroom, ensure you are in the Develop module.\n- Scroll down until the Color Mixer Panel. Refer to Image 3.\n- Click Point Color\nAt this stage your panel should be grey with no colors or options.\n- Select the Picker tool and pick a color on your image. Refer to Image 4.\nNote: This will isolate this specific colour only to edit.\n2. Once you pick a color, the panel will now populate with options. Refer to Image 5.\n- Hue Shift\n- Sat. Shift\n- Lum. Shift\n- Variance\n- And a Range Slider\n- Move these sliders one at a time and watch the impact it has on your selected color.\n3. You can also tick Visualize Range, this will show your image in B&W with the selected color being displayed. Refer to Image 6.\n- Move the Range Slider and this will show your selected area expanding or contracting as per your preference.\n- Repeat this process as many times as you need to selecting different colors in your image and move the above sliders. Refer to Image 7.\n4. Note: You can also adjust the endpoints and smoothness / fall-off sliders so the adjustment transitions naturally without hard lines. Refer to Image 8 (I've used a green overlay to show where the mask is).\nUse the drop down arrow at the Range slider. This now provides another three sub sliders:\n- Hue Range\n- Saturation Range\n- Luminance Range\nI've shown a Before and After image with a Sky edit only using this tool. Refer to Image 9.\n\nEdit using Color and / or Luminance Mask\n5. You also have the option to use the above technique within the LR Masking tool.\n- Create your Mask and then use the same sliders within the Masking Panels. Refer to Image 10.\n- Create – Color Range Mask. Refer to Image 11.\nAnd / or\n- Create – Luminance Range Mask. Refer to Image. Refer to Image 12.\n6. Using similar technique as detailed above.\n- Pick your Color or Luminance area and move the sliders.\nThe addition you have here is the ability to adjust the Range for Luminance and / or Color. Refer to Image 12.\n- All the Tone and Color Sliders are also available to use.\n- Exposure, Contrast, Highlights, Temp, Tint etc\n\nThis is a little known tool in LR although can be really useful giving subtle or a significant change.\n\nJust ask if you have any issues or questions.\nSteve",
+ "lessons": [
+  {
+   "t": "Using Range Masks To Isolate Where Adjustments Are Applied",
+   "w": "Lightroom masterclass, Module 6, The Final Touches",
+   "u": "/products/learning-resources/categories/2157816490/posts/2188301717"
+  }
+ ],
+ "photos": 12,
+ "author": "Steven Wilson",
+ "sentAt": "2026-11-16T19:17:21.908Z"
+}

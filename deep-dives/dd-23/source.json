@@ -1,0 +1,17 @@
+{
+ "id": "20261115-164516-dd-23",
+ "series": "dd",
+ "no": 23,
+ "title": "Image Stacking and Virtual Copies in Lightroom",
+ "text": "Deep Dive Sunday #23 – Image Stacking and Virtual Copies in Lightroom.\n\nFor this demonstration, I'll use photos of the F-16 from RAF Waddington, Cobra Warrior, 2025.\n\nRich & Tom explain Using Virtual Copies within the Learning Resource area:\nEdit Like a Pro, Module 4, Getting Hands On:\nUsing Virtual Copies To Create Duplicates\n\nThis Deep Dive is more explaining available tools rather than editing.\nI don't believe Image Stacking is explained in the Learning Resource area and therefore I'll explain below.\nNote: You can use these tools in either the Library or Develop Modules.\n\n1. Open your photos in Lightroom either Library or Develop Modules. Ensure you have the filmstrip visible at the bottom of your workspace.\n\n2. Virtual Copies create multiple copies of your original image without taking up any additional space on your hard drive. Hence the name Virtual Copies.\n- Right click on the photo in the film strip and select – Create Virtual Copy. Refer to Image 1. Do this as many times as you like.\nThis will make a copy next to the photo you've selected. For this example I had  5 virtual copies with slightly different edits. Refer to Image 2.\n\nThis allows you to create various edits of the same image, different crops, B&W etc without affecting the raw file.\nWhen you're happy with a specific edit just Save as you normally would or leave them all on display in your film strip.\nNote: I personally try numerous edits of the same image with about 75% of the edits not really working so I can just pick and progress the edit that is working. The other virtual copies can be deleted.\n\n3. The other tool I use here is Stacking.\nWhat this does is allows you to select multiple photos in your filmstrip and stack them into a group.\nYou can have as many photos as you like in your Stack.\nTo see the quantity of photos in a Stack, look for the small number in the White Box on the relevant photo within your filmstrip. Refer to Image 3.\nFor this example, I have 4 Photos in the Stack\n- Select the photos or batch of photos you wish to create in a Stack.\n- Once selected, Right Click – Stacking – Group into Stack. Refer to Image 4.\nYou'll now have those various photos in a Stack. All the previews will disappear at this point. Refer to Image 3 (4 photos in the stack).\n\n4. To expand the stack\n- Click the small number in the White Box. This will expand the stack out to the right. Refer to Image 4, You'll see 4 of 4 photos in my Stack.\nThe other thing you can do is move photos up and down the Stack or move a photo to the top of the Stack.\n- In my case I wanted the Edit (2nd Photo) at the Top of the Stack, Therefore Right Click on that image – Stacking – Move to Top of Stack. Refer to Image 5.\nMy Edit is now at the top of the stack and the visible photo when the Stack is collapsed. Refer to Image 6.\n\nJust ask if you have any issues or questions.\nSteve\n",
+ "lessons": [
+  {
+   "t": "Using Virtual Copies To Create Duplicates",
+   "w": "Lightroom masterclass, Module 4, Getting Hands On",
+   "u": "/products/learning-resources/categories/2157816488/posts/2188301674"
+  }
+ ],
+ "photos": 6,
+ "author": "Steven Wilson",
+ "sentAt": "2026-11-15T16:45:16.813Z"
+}
