@@ -234,3 +234,6 @@
 .wb-ins{opacity:1;padding-top:2px}
 .wb-ins button{min-height:42px;padding:0 18px 0 14px;background:var(--gold-tint);font-size:15px}
 .wb-ins button:hover{background:var(--gold);color:#1a1205}
+/* phones: images in a section sit three across, and the remove button shows without a hover */
+@media(max-width:600px){.wb-ph{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.wd-pick .wd-ser label{min-height:46px;padding:0 16px;font-size:16px}}
+@media(hover:none){.wd-ph .x{opacity:1}}
