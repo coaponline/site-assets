@@ -47,7 +47,7 @@
         '<div class="wb-add"><span>Add a section:</span><button type="button" class="btn sm" data-add="text">Text</button><button type="button" class="btn sm" data-add="head">Heading</button><button type="button" class="btn sm" data-add="img">Images</button></div>' +
         '<p class="wd-help">The sections appear in the article in this order. Put an images section where you want those images to sit, so there\'s no need to write "Image 1" in the text. One image sits full width; two or more sit side by side. Only send photographs you took yourself.</p>' +
         '<p class="wd-saved" id="wb-saved" aria-live="polite"></p></div>' +
-      '<div class="wd-f" id="wd-xf"><label for="wd-x">Your post <small>Write it the way you always do</small></label><textarea class="wd-ta" id="wd-x" spellcheck="true" placeholder="Paste or write your post here."></textarea>' +
+      '<div class="wd-f" id="wd-xf"><label for="wd-x">Your post</label><textarea class="wd-ta" id="wd-x" spellcheck="true" placeholder="Paste or write your post here."></textarea>' +
         '<p class="wd-help" id="wd-xh">Put each heading on its own line. Write "Refer to Image 3" where a photo goes, and the photo will sit right there in the lesson.</p><p class="wd-saved" id="wd-saved" aria-live="polite"></p></div>' +
       '<div class="wd-f" id="wd-pf"><span class="wd-lb">Photos <small id="wd-pc">No photos yet</small></span><ul class="wd-ph" id="wd-ph"></ul>' +
         '<label class="wd-drop" id="wd-drop"><input type="file" accept="image/*" multiple id="wd-file"><span>Drop your photos here, or click to choose them</span><small>Add them in order. Drag to change the order.</small></label>' +
