@@ -1,6 +1,8 @@
 /* The send page: an ambassador (Steven) writes a Deep Dive or a Slider Sunday, it's built and published as a lesson in Learn (no approval step, Tom 16 Nov 2026).
    He can also choose "Blog post": the same page sends an article that's built and published on the public COAP blog (ops/jobs/blog/ROUTINE.md, Tom 21 Nov 2026).
    The Blog option only shows once the back end says it can take one (?action=ping), so an older back end can never file an article as a deep dive.
+   A blog post is written in the section builder (Tom, 2 Dec 2026): title, kind, author, a main photograph, then text, heading and photograph
+   sections in the order they should appear. It is sent to the same back end as marked-up text (see blogPayload), so Code.gs didn't change.
    Lives in a hidden Kajabi lesson (the "Ambassadors" course) whose body is:
      <section class="ch-tut wd-page"><div data-coap-send data-endpoint="APPS SCRIPT URL" data-key="SEND_KEY from the Apps Script" data-author="Steven Wilson"></div></section>
    boot.js loads this file and members/coap-index.js when it sees [data-coap-send].
@@ -38,9 +40,16 @@
         '<label><input type="radio" name="ty" value="tutorial" checked>Tutorial</label><label><input type="radio" name="ty" value="trip">Trip report</label><label><input type="radio" name="ty" value="kit">Kit and opinion</label></div>' +
         '<p class="wd-help">Blog posts are public: anyone can read them, and they show up in Google.</p></div>' +
       '<div class="wd-f"><label for="wd-t">Title</label><input class="wd-in" id="wd-t" autocomplete="off" placeholder="For example: Point Color and range masks"></div>' +
-      '<div class="wd-f"><label for="wd-x">Your post <small>Write it the way you always do</small></label><textarea class="wd-ta" id="wd-x" spellcheck="true" placeholder="Paste or write your post here."></textarea>' +
+      '<div class="wd-f" id="wb-auf" hidden><label for="wb-au">Author <small>The name shown on the article</small></label><input class="wd-in" id="wb-au" autocomplete="name" placeholder="Your name"></div>' +
+      '<div class="wd-f" id="wb-cf" hidden><span class="wd-lb">Main photograph <small>It sits at the top of the article</small></span><div class="wb-cover" id="wb-cv"></div>' +
+        '<label class="wd-drop" id="wb-cd"><input type="file" accept="image/*" id="wb-cfile"><span>Drop the main photograph here, or click to choose it</span></label></div>' +
+      '<div class="wd-f" id="wb-bf" hidden><span class="wd-lb">Your article <small>Build it one section at a time</small></span><ol class="wb-list" id="wb-list"></ol>' +
+        '<div class="wb-add"><span>Add a section:</span><button type="button" class="btn sm" data-add="text">Text</button><button type="button" class="btn sm" data-add="head">Heading</button><button type="button" class="btn sm" data-add="img">Photograph</button></div>' +
+        '<p class="wd-help">The sections appear in the article in this order. Put a photograph section where you want that photo to sit, so there\'s no need to write "Image 1" in the text. Only send photographs you took yourself.</p>' +
+        '<p class="wd-saved" id="wb-saved" aria-live="polite"></p></div>' +
+      '<div class="wd-f" id="wd-xf"><label for="wd-x">Your post <small>Write it the way you always do</small></label><textarea class="wd-ta" id="wd-x" spellcheck="true" placeholder="Paste or write your post here."></textarea>' +
         '<p class="wd-help" id="wd-xh">Put each heading on its own line. Write "Refer to Image 3" where a photo goes, and the photo will sit right there in the lesson.</p><p class="wd-saved" id="wd-saved" aria-live="polite"></p></div>' +
-      '<div class="wd-f"><span class="wd-lb">Photos <small id="wd-pc">No photos yet</small></span><ul class="wd-ph" id="wd-ph"></ul>' +
+      '<div class="wd-f" id="wd-pf"><span class="wd-lb">Photos <small id="wd-pc">No photos yet</small></span><ul class="wd-ph" id="wd-ph"></ul>' +
         '<label class="wd-drop" id="wd-drop"><input type="file" accept="image/*" multiple id="wd-file"><span>Drop your photos here, or click to choose them</span><small>Add them in order. Drag to change the order.</small></label>' +
         '<p class="wd-help" id="wd-phh">Photo 1 is the After and photo 2 the Before. Together they make the drag-across slider at the top of the lesson. You don\'t need to write "Image 1" on the photos.</p></div>' +
       '<div class="wd-f" id="wd-lf"><span class="wd-lb">Lessons it goes with <small>Every COAP lesson, deep dive and article</small></span><div class="wd-lsn" id="wd-lsn"></div>' +
@@ -68,7 +77,7 @@
     blog: { hd: 'blog post', btn: 'Publish my blog post', rh: 'Building your blog post', pvt: 'Your blog post, in the new article design', tp: 'For example: How to focus in the dark',
           xh: 'Put each heading on its own line. Write "Image 3" where a photo goes, and the photo will sit right there in the article.',
           phh: 'Photo 1 is the main photograph at the top of the article. Only send photographs you took yourself.',
-          gn: 'It goes live on the COAP blog as soon as it\'s built, usually within ten minutes. If anything needs changing, edit your post and send it again with the same title: it updates the same article.',
+          gn: 'It goes live on the COAP blog as soon as it\'s built, usually within ten minutes. If anything needs changing, send it again with the same title: it updates the same article.',
           steps: ['Sending your post and photos', 'Claude is sorting it and placing the photos', 'Building the article in the COAP layout', 'Publishing it on the blog'] }
   };
   function isBlog() { return d.querySelector('input[name=ser]:checked').value === 'blog'; }
@@ -78,10 +87,15 @@
     $('wd-t').placeholder = T.tp; $('wd-xh').textContent = T.xh; $('wd-phh').textContent = T.phh; $('wd-gn').textContent = T.gn;
     $('wd-run').querySelectorAll('li').forEach(function (li, i) { li.textContent = T.steps[i]; });
     $('wd-ty').hidden = !b; $('wd-lf').hidden = b; $('wd-nh').hidden = b; if (b) $('wd-no').hidden = true;
+    $('wd-xf').hidden = b; $('wd-pf').hidden = b; $('wb-auf').hidden = !b; $('wb-cf').hidden = !b; $('wb-bf').hidden = !b;
     if (typeof renumber === 'function') renumber();
   }
   /* the Blog option appears only when the back end can take a blog post */
-  get('action=ping').then(function (r) { if (r && r.ok && r.blog) { $('wd-blab').hidden = false; loadBlog(); } }).catch(function () {});
+  get('action=ping').then(function (r) {
+    if (!(r && r.ok && r.blog)) return;
+    $('wd-blab').hidden = false; loadBlog();
+    if (/^#blog\b/.test(location.hash)) { d.querySelector('input[name=ser][value=blog]').checked = true; $('wd-no').hidden = true; mode(); }
+  }).catch(function () {});
 
   /* ---- numbers: one more than the highest so far in each series ---- */
   var mine = [], blogs = [], next = { dd: 25, ss: 2 };
@@ -208,6 +222,82 @@
   }
   var st; x.addEventListener('input', function () { clearTimeout(st); st = setTimeout(suggest, 600); }); suggest();
 
+  /* ---- the blog section builder ----
+     Sections are kept in the page (li.wb-b); text is saved on this computer as it's typed, photographs are not (too big to keep). */
+  var wl = $('wb-list'), cover = '', WBD = 'coap-wb-draft', wbt;
+  var KLBL = { text: 'Text', head: 'Heading', img: 'Photograph' };
+  $('wb-au').value = AUTHOR;
+  function blk(kind, val, cap) {
+    var li = d.createElement('li'); li.className = 'wb-b'; li.setAttribute('data-k', kind);
+    var bar = '<div class="wb-bar"><b>' + KLBL[kind] + '</b><button type="button" data-mv="-1" aria-label="Move this section up">&uarr;</button><button type="button" data-mv="1" aria-label="Move this section down">&darr;</button><button type="button" data-rm aria-label="Remove this section">&times;</button></div>';
+    if (kind === 'head') li.innerHTML = bar + '<input class="wd-in" placeholder="A heading for the next part" aria-label="Heading">';
+    else if (kind === 'text') li.innerHTML = bar + '<textarea class="wd-ta wb-ta" spellcheck="true" placeholder="Write or paste this part of the article." aria-label="Text"></textarea>';
+    else li.innerHTML = bar + '<div class="wb-img"><label class="wd-drop"><input type="file" accept="image/*"><span>Drop one photograph here, or click to choose it</span></label></div><input class="wd-in" placeholder="Caption (optional): what the photograph shows" aria-label="Caption">';
+    var f = li.querySelector('input.wd-in, textarea'); if (kind === 'img') f = li.querySelector('input.wd-in');
+    if (kind === 'img') { if (cap) f.value = cap; } else if (val) f.value = val;
+    wl.appendChild(li); return li;
+  }
+  function setShot(li, url) {
+    li.setAttribute('data-src', url);
+    li.querySelector('.wb-img').innerHTML = '<img alt="" src="' + url + '"><button type="button" class="tlink" data-swap style="background:none;border:0;padding:0;font:inherit;cursor:pointer;justify-self:start">Choose a different photograph</button>';
+  }
+  function wbKeep() {
+    clearTimeout(wbt);
+    wbt = setTimeout(function () {
+      store.set(WBD, { au: $('wb-au').value, b: [].map.call(wl.children, function (li) {
+        var k = li.getAttribute('data-k'); return { k: k, v: k === 'img' ? '' : (li.querySelector('input.wd-in, textarea').value), c: k === 'img' ? li.querySelector('input.wd-in').value : '' };
+      }) });
+      $('wb-saved').textContent = 'Your words are saved on this computer. Photographs are not, so add those last.';
+    }, 500);
+  }
+  var wsv = store.get(WBD);
+  if (wsv && wsv.b && wsv.b.length) { if (wsv.au) $('wb-au').value = wsv.au; wsv.b.forEach(function (z) { blk(z.k, z.v, z.c); }); } else blk('text');
+  $('wb-bf').addEventListener('click', function (e) {
+    var a = e.target.closest('[data-add]'); if (a) { var n = blk(a.getAttribute('data-add')); var f = n.querySelector('textarea, input.wd-in'); if (f && n.getAttribute('data-k') !== 'img') f.focus(); wbKeep(); return; }
+    var li = e.target.closest('.wb-b'); if (!li) return;
+    var mv = e.target.closest('[data-mv]');
+    if (mv) { var up = mv.getAttribute('data-mv') === '-1', o = up ? li.previousElementSibling : li.nextElementSibling; if (o) wl.insertBefore(up ? li : o, up ? o : li); wbKeep(); return; }
+    if (e.target.closest('[data-rm]')) { li.remove(); wbKeep(); return; }
+    if (e.target.closest('[data-swap]')) { li.removeAttribute('data-src'); li.querySelector('.wb-img').innerHTML = '<label class="wd-drop"><input type="file" accept="image/*"><span>Drop one photograph here, or click to choose it</span></label>'; }
+  });
+  $('wb-bf').addEventListener('input', wbKeep); $('wb-au').addEventListener('input', wbKeep);
+  $('wb-bf').addEventListener('change', function (e) {
+    var inp = e.target; if (inp.type !== 'file' || !inp.files[0]) return;
+    var li = inp.closest('.wb-b');
+    shrink(inp.files[0]).then(function (u) { setShot(li, u); }).catch(function (er) { $('wd-err').textContent = 'Couldn\'t read ' + er.message + '. Try saving it as a JPEG.'; });
+  });
+  /* a photograph dropped on a photograph section, or on the main photograph box */
+  $('wd-form').addEventListener('dragover', function (e) { if (e.target.closest('.wb-b[data-k=img] .wd-drop, #wb-cd')) e.preventDefault(); });
+  $('wd-form').addEventListener('drop', function (e) {
+    var z = e.target.closest('.wb-b[data-k=img] .wd-drop, #wb-cd'); if (!z || !e.dataTransfer || !e.dataTransfer.files[0]) return;
+    e.preventDefault();
+    shrink(e.dataTransfer.files[0]).then(function (u) { if (z.id === 'wb-cd') setCover(u); else setShot(z.closest('.wb-b'), u); }).catch(function () {});
+  });
+  function setCover(u) {
+    cover = u || '';
+    $('wb-cv').innerHTML = cover ? '<img alt="" src="' + cover + '"><button type="button" class="tlink" id="wb-crm" style="background:none;border:0;padding:0;font:inherit;cursor:pointer">Choose a different photograph</button>' : '';
+    $('wb-cd').hidden = !!cover;
+  }
+  $('wb-cfile').addEventListener('change', function (e) { if (e.target.files[0]) shrink(e.target.files[0]).then(setCover).catch(function (er) { $('wd-err').textContent = 'Couldn\'t read ' + er.message + '. Try saving it as a JPEG.'; }); e.target.value = ''; });
+  $('wb-cf').addEventListener('click', function (e) { if (e.target.closest('#wb-crm')) setCover(''); });
+  /* What goes to the back end: the photographs in order (the main one first) and the sections as marked-up text.
+     ops/jobs/blog/ROUTINE.md tells the job how to read the marks. */
+  function blogPayload() {
+    var photos = [cover], lines = ['[[SECTION BUILDER]]', '[[COVER: photo 1]]'], len = 0, empty = 0;
+    [].forEach.call(wl.children, function (li) {
+      var k = li.getAttribute('data-k');
+      if (k === 'img') {
+        var src = li.getAttribute('data-src'); if (!src) { empty++; return; }
+        photos.push(src); var c = li.querySelector('input.wd-in').value.trim();
+        lines.push('[[PHOTO ' + photos.length + ']]' + (c ? ' caption: ' + c : ''));
+      } else {
+        var v = li.querySelector('input.wd-in, textarea').value.trim(); if (!v) return;
+        if (k === 'head') lines.push('[[HEADING]] ' + v.replace(/\s+/g, ' ')); else { lines.push('[[TEXT]]\n' + v); len += v.length; }
+      }
+    });
+    return { text: lines.join('\n\n'), photos: photos, len: len, empty: empty };
+  }
+
   /* ---- send, then wait for the draft ---- */
   var run = $('wd-run'), steps = run.querySelectorAll('li'), poll;
   function stepTo(i) { steps.forEach(function (s, j) { s.className = j < i ? 'done' : j === i ? 'now' : ''; }); }
@@ -262,17 +352,26 @@
   $('wd-make').addEventListener('click', function () {
     var err = $('wd-err'); err.textContent = '';
     if (!t.value.trim()) { err.textContent = 'Give it a title first.'; t.focus(); return; }
-    if (x.value.trim().length < 80) { err.textContent = 'Your post looks very short. Paste the whole thing in.'; x.focus(); return; }
-    if (!shots.length) { err.textContent = 'Add your photos first.'; return; }
-    var b = $('wd-make'), blog = isBlog(), LBL = TXT[blog ? 'blog' : 'dd'].btn; b.disabled = true; b.lastChild.textContent = 'Sending…';
+    var blog = isBlog(), bp = null;
+    if (blog) {
+      if (!$('wb-au').value.trim()) { err.textContent = 'Add the author\'s name.'; $('wb-au').focus(); return; }
+      if (!cover) { err.textContent = 'Add the main photograph for the top of the article.'; return; }
+      bp = blogPayload();
+      if (bp.empty) { err.textContent = 'One of your photograph sections has no photograph in it. Add one, or remove that section.'; return; }
+      if (bp.len < 80) { err.textContent = 'Your article looks very short. Add some text sections.'; return; }
+    } else {
+      if (x.value.trim().length < 80) { err.textContent = 'Your post looks very short. Paste the whole thing in.'; x.focus(); return; }
+      if (!shots.length) { err.textContent = 'Add your photos first.'; return; }
+    }
+    var b = $('wd-make'), LBL = TXT[blog ? 'blog' : 'dd'].btn; b.disabled = true; b.lastChild.textContent = 'Sending…';
     run.classList.add('on'); $('wd-form').hidden = true; stepTo(0);
-    post(blog ? { action: 'send', kind: 'blog', key: KEY, type: d.querySelector('input[name=ty]:checked').value, title: t.value.trim(), text: x.value, author: AUTHOR, photos: shots }
+    post(blog ? { action: 'send', kind: 'blog', key: KEY, type: d.querySelector('input[name=ty]:checked').value, title: t.value.trim(), text: bp.text, author: $('wb-au').value.trim(), photos: bp.photos }
               : { action: 'send', key: KEY, series: d.querySelector('input[name=ser]:checked').value, no: +$('wd-no').value, title: t.value.trim(), text: x.value,
            author: AUTHOR, lessons: picked.map(function (it) { return { t: it.t, w: it.w, u: it.u }; }), photos: shots })
       .then(function (r) {
         b.disabled = false; b.lastChild.textContent = LBL;
         if (!r.ok) throw new Error(r.error || 'not sent');
-        store.set(LAST, r.id); store.set(DRAFT, null); waiting(r.id);
+        store.set(LAST, r.id); if (blog) store.set(WBD, null); else store.set(DRAFT, null); waiting(r.id);
       })
       .catch(function (e) { b.disabled = false; b.lastChild.textContent = LBL; run.classList.remove('on'); $('wd-form').hidden = false; err.textContent = 'It didn\'t send: ' + e.message + ' Your post is still here, so try again in a minute.'; });
   });

@@ -125,3 +125,23 @@
 [data-coap-send]:not(:empty) + .wd-nojs{display:none}
 .wd-nojs{max-width:1200px;margin:40px auto;padding:0 20px;font-size:17px;color:var(--soft)}
 .wd-ser label[hidden],.wd-f[hidden]{display:none}
+
+/* ---- the blog section builder (send.js, 2 Dec 2026). Prefix: wb- ---- */
+.wb-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.wb-list:empty::after{content:"No sections yet. Add one below.";color:var(--soft);font-size:15.5px}
+.wb-b{background:var(--paper);border-radius:16px;padding:12px;display:grid;gap:8px}
+.wb-b .wd-in,.wb-b .wd-ta{background:var(--white)}
+.wb-b[data-k="head"] .wd-in{font-family:var(--cond);font-weight:800;text-transform:uppercase;font-size:24px;line-height:1.1}
+.wb-bar{display:flex;align-items:center;gap:6px}
+.wb-bar b{margin-right:auto;font:800 13px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--gold-d)}
+.wb-bar button{width:36px;height:36px;border:0;border-radius:50%;background:var(--white);color:var(--ink);font-size:17px;line-height:1;cursor:pointer}
+.wb-bar button:hover{background:var(--gold-tint)}
+.wb-bar button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.wb-ta{min-height:150px}
+.wb-img{display:grid;gap:8px}
+.wb-img img,.wb-cover img{display:block;width:100%;height:auto;max-height:420px;object-fit:contain;border-radius:12px;background:#0b1118}
+.wb-img .wd-drop{background:var(--white)}
+.wb-cover{display:grid;gap:8px;justify-items:start}
+.wb-cover:empty{display:none}
+.wb-add{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:700;font-size:16px;color:var(--soft)}
+.wd-drop[hidden]{display:none}
