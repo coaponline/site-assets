@@ -109,7 +109,7 @@
 
   /* ---- numbers: one more than the highest so far in each series ---- */
   var EDIT = null;   /* the post being edited, or null for a new one */
-  var mine = [], blogs = [], next = { dd: 25, ss: 4 };   /* the next numbers after Deep Dive Sunday #24 and Slider Sunday #3 (2 Dec 2026); posts made here raise them */
+  var mine = [], blogs = [], next = { dd: 40, ss: 4 };   /* the next numbers (2 Dec 2026): 39 deep dives exist, counting the 15 that began as Tutorial Tuesdays, and Slider Sunday #3; posts made here raise them */
   function setNo() {
     $('wd-ndd').textContent = '#' + next.dd; $('wd-nss').textContent = '#' + next.ss;
     var s = d.querySelector('input[name=ser]:checked').value;
