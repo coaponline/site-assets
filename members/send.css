@@ -157,3 +157,4 @@
 .wd-editing{margin:0;padding:14px 16px;border-radius:14px;background:var(--gold-tint);color:var(--ink);font-size:16px;line-height:1.45}
 .wd-editing b{display:block;font-weight:800}
 .wd-lb small{text-transform:none}
+.wd-ser label.has::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--gold);margin-left:8px;display:inline-block}

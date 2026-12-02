@@ -66,7 +66,7 @@
       '<ol class="wd-steps"><li>Sending your post and photos</li><li>Claude is sorting it into steps and placing the photos</li><li>Building the lesson in the COAP layout</li><li>Publishing it in Learn</li></ol></section>' +
     '<section class="wd-draft" id="wd-draft" aria-label="Your draft"></section>' +
     '<div class="wd-sent" id="wd-sent" role="status"></div>' +
-    '</div><aside class="wd-side"><div class="wd-box"><h2 class="caps">Your posts</h2><ul class="wd-mine" id="wd-mine"><li class="none">Loading…</li></ul></div></aside></div></div>' +
+    '</div><aside class="wd-side"><div class="wd-box"><h2 class="caps">Posts to edit</h2><input class="wd-in" id="wd-ms" type="search" placeholder="Search by title" aria-label="Search the posts" style="margin-bottom:10px"><ul class="wd-mine" id="wd-mine"><li class="none">Loading…</li></ul></div></aside></div></div>' +
     '<div class="wd-pv" id="wd-pv" role="dialog" aria-modal="true" aria-label="Your deep dive"><div class="wd-pv-bar"><span id="wd-pvt">Your deep dive, as members see it</span><button class="btn sm" type="button" id="wd-close">Close</button></div><iframe title="The draft lesson" src="about:blank" id="wd-if"></iframe></div>';
   icons(root);
 
@@ -104,7 +104,7 @@
   get('action=ping').then(function (r) {
     if (!(r && r.ok && r.blog)) return;
     $('wd-blab').hidden = false; loadBlog();
-    if (/^#blog\b/.test(location.hash)) { d.querySelector('input[name=ser][value=blog]').checked = true; $('wd-no').hidden = true; mode(); }
+    if (/^#blog\b/.test(location.hash)) { d.querySelector('input[name=ser][value=blog]').checked = true; CUR = 'blog'; $('wd-no').hidden = true; mode(); }
   }).catch(function () {});
 
   /* ---- numbers: one more than the highest so far in each series ---- */
@@ -115,7 +115,7 @@
     var s = d.querySelector('input[name=ser]:checked').value;
     if (EDIT && EDIT.k === s && EDIT.no) $('wd-no').value = EDIT.no; else if ($('wd-no').hidden && next[s]) $('wd-no').value = next[s];
   }
-  d.querySelectorAll('input[name=ser]').forEach(function (r) { r.addEventListener('change', function () { $('wd-no').hidden = true; setNo(); mode(); }); });
+  d.querySelectorAll('input[name=ser]').forEach(function (r) { r.addEventListener('change', function () { swap(kind()); $('wd-no').hidden = true; setNo(); mode(); }); });
   function loadBlog() { get('action=mine&kind=blog').then(function (r) { blogs = ((r && r.posts) || []).filter(function (p) { return p.kind === 'blog'; }); drawMine(); }).catch(function () {}); }
   $('wd-nch').addEventListener('click', function () { $('wd-no').hidden = false; $('wd-no').focus(); });
   function drawMine() {
@@ -334,16 +334,39 @@
   /* ---- edit a post that's already published ----
      What was sent stays in the private ops repo. Edit asks the send script for it (with the key) and reads it back into the builder; publishing again with the same number (or, for a blog post, the same title) updates the same lesson or article. */
   function dataUrl(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('image'); return r.blob(); }).then(function (b) { return new Promise(function (ok) { var f = new FileReader(); f.onload = function () { ok(f.result); }; f.readAsDataURL(b); }); }); }
-  function endEdit() { EDIT = null; $('wd-ed').hidden = true; setNo(); }
+  function endEdit() { EDIT = null; showEd(); setNo(); }
+  /* ---- each kind (blog post, deep dive, Slider Sunday) keeps its own work ----
+     Picking another kind puts what's on the page aside and shows that kind's own work, or a blank form. Picking the first
+     kind again brings it back. A dot on the picker marks a kind with work put aside. */
+  var CUR = kind(), STASH = {};
+  function hasWork() { return !!(EDIT || t.value.trim() || cover || allText().trim() || wl.querySelector('.wb-ph li')); }
+  function showEd() {
+    var ed = $('wd-ed'); if (!EDIT) { ed.hidden = true; return; }
+    ed.hidden = false;
+    ed.innerHTML = '<b>Editing: ' + he(EDIT.title || 'your post') + '</b> Make your changes, then publish. It updates the same ' + (EDIT.k === 'blog' ? 'article, as long as the title stays the same' : 'lesson') + '. <button type="button" class="tlink" id="wd-edx" style="background:none;border:0;padding:0;font:inherit;cursor:pointer">Start a new one instead</button>';
+  }
+  function dots() { d.querySelectorAll('input[name=ser]').forEach(function (r) { r.parentNode.classList.toggle('has', !!STASH[r.value]); }); }
+  function swap(k) {
+    if (k === CUR) return;
+    if (hasWork()) { var f = d.createDocumentFragment(); while (wl.firstChild) f.appendChild(wl.firstChild); STASH[CUR] = { t: t.value, c: cover, b: before, e: EDIT, f: f }; } else delete STASH[CUR];
+    var z = STASH[k]; delete STASH[k]; CUR = k; wl.innerHTML = '';
+    if (z) { t.value = z.t; setCover(z.c); setBefore(z.b); EDIT = z.e; wl.appendChild(z.f); }
+    else { t.value = ''; setCover(''); setBefore(''); EDIT = null; blk('text'); }
+    showEd(); dots(); $('wd-err').textContent = '';
+  }
+  /* leaving the page with images or an edit on it: the browser asks first (typed words are saved on this computer, images aren't) */
+  var SENT = false; $('wd-form').addEventListener('input', function () { SENT = false; });
+  window.addEventListener('beforeunload', function (e) { if (!SENT && (EDIT || cover || wl.querySelector('.wb-ph li') || Object.keys(STASH).length)) { e.preventDefault(); e.returnValue = ''; } });
   function startEdit(btn) {
     var dir = btn.getAttribute('data-dir'), k = btn.getAttribute('data-k'), err = $('wd-err'); err.textContent = '';
+    if ((k === CUR ? hasWork() : STASH[k]) && !window.confirm('Open "' + btn.getAttribute('data-t') + '" to edit? It replaces the ' + TXT[k].hd + ' you have open here.')) return;
     btn.disabled = true; btn.textContent = 'Opening…';
     post({ action: 'source', key: KEY, id: btn.getAttribute('data-src') }).then(function (r) { if (!r || !r.ok || !r.post) throw new Error('nosource'); return r.post; }).then(function (src) {
       var n = src.photos | 0, urls = []; for (var i = 1; i <= n; i++) urls.push(dir + i + '.jpg');
       return Promise.all(urls.map(dataUrl)).then(function (imgs) { return { src: src, imgs: imgs }; });
     }).then(function (o) {
       var src = o.src, im = function (n) { return o.imgs[n - 1] || ''; }, text = String(src.text || '');
-      d.querySelector('input[name=ser][value=' + k + ']').checked = true;
+      d.querySelector('input[name=ser][value=' + k + ']').checked = true; delete STASH[k]; swap(k);
       EDIT = { k: k, no: src.no || btn.getAttribute('data-no') || 0, title: src.title || btn.getAttribute('data-t') };
       if (k === 'blog' && src.type) { var ty = d.querySelector('input[name=ty][value=' + src.type + ']'); if (ty) ty.checked = true; }
       mode(); setNo();
@@ -374,8 +397,7 @@
         if (rest.length) { var li2 = blk('img'), ul2 = li2.querySelector('.wb-ph'); rest.forEach(function (u) { var th = d.createElement('li'); th.setAttribute('data-src', u); th.innerHTML = '<img alt="" src="' + u + '"><button type="button" class="x" aria-label="Remove this image">&times;</button>'; ul2.appendChild(th); }); }
       }
       if (!wl.children.length) blk('text');
-      var ed = $('wd-ed'); ed.hidden = false;
-      ed.innerHTML = '<b>Editing: ' + he(EDIT.title || 'your post') + '</b> Make your changes, then publish. It updates the same ' + (k === 'blog' ? 'article, as long as the title stays the same' : 'lesson') + '. <button type="button" class="tlink" id="wd-edx" style="background:none;border:0;padding:0;font:inherit;cursor:pointer">Start a new one instead</button>';
+      showEd(); dots();
       $('wd-draft').classList.remove('on'); $('wd-form').hidden = false; run.classList.remove('on');
       $('wd-form').scrollIntoView({ block: 'start' });
     }).catch(function (e) {
@@ -384,6 +406,7 @@
     }).then(function () { btn.disabled = false; btn.textContent = 'Edit'; });
   }
   $('wd-mine').addEventListener('click', function (e) { var b = e.target.closest('.wd-edb'); if (b) startEdit(b); });
+  $('wd-ms').addEventListener('input', function () { var q = $('wd-ms').value.trim().toLowerCase(); $('wd-mine').querySelectorAll('li').forEach(function (li) { li.hidden = !!q && li.textContent.toLowerCase().indexOf(q) < 0; }); });
   $('wd-form').addEventListener('click', function (e) {
     if (!e.target.closest('#wd-edx')) return;
     endEdit(); t.value = ''; wl.innerHTML = ''; blk('text'); setCover(''); setBefore('');
@@ -460,7 +483,7 @@
       .then(function (r) {
         b.disabled = false; b.lastChild.textContent = LBL;
         if (!r.ok) throw new Error(r.error || 'not sent');
-        store.set(LAST, r.id); store.set(WBD, null); endEdit(); waiting(r.id);
+        store.set(LAST, r.id); store.set(WBD, null); endEdit(); SENT = true; waiting(r.id);
       })
       .catch(function (e) { b.disabled = false; b.lastChild.textContent = LBL; run.classList.remove('on'); $('wd-form').hidden = false; err.textContent = 'It didn\'t send: ' + e.message + ' Your post is still here, so try again in a minute.'; });
   });
