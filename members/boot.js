@@ -390,6 +390,8 @@
     var first = kids[0], out = d.createDocumentFragment(), sec = null, n = 0;
     kids.forEach(function (el) {
       var t = bare(el), isH = /^H[1-6]$/.test(el.tagName) || (el.tagName === 'P' && boldOnly(el));
+      /* a bold line that is nothing but a link is a pointer to another lesson, not a heading for what follows */
+      var lk = el.querySelector('a[href]'); if (isH && lk && bare(lk).length >= t.replace(/[\s:.…]+$/, '').length - 2) isH = false;
       var tip = el.tagName === 'P' && t.length < 420 && t.match(/^(top tip|tip|note|quick check|remember|a word of caution)\s*[:.…!]+\s*/i);
       if (tip) {
         /* the label comes off the front of the text, wherever the bold starts and stops */
