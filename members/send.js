@@ -39,8 +39,7 @@
         '<input class="wd-in" id="wd-no" type="number" min="1" max="999" hidden aria-label="Number"></div>' +
     '</div>' +
     '<div class="wd-cols"><aside class="wd-rail" aria-label="Your post at a glance">' +
-      '<div class="wd-box"><h2 class="caps">Outline</h2><ol class="wd-ol" id="wd-ol"></ol></div>' +
-      '<div class="wd-box"><h2 class="caps">Before you publish</h2><ul class="wd-todo" id="wd-todo"></ul></div></aside>' +
+      '<div class="wd-box"><h2 class="caps">Outline</h2><ol class="wd-ol" id="wd-ol"></ol></div></aside>' +
     '<div class="wd-mid">' +
     '<form class="wd-form" id="wd-form" onsubmit="return false">' +
       '<p class="wd-editing" id="wd-ed" hidden></p>' +
@@ -52,10 +51,9 @@
       '<div class="wd-row two"><div class="wd-f" id="wb-cf"><span class="wd-lb"><span id="wb-cl">Main image</span> <small id="wb-cs">It sits at the top</small></span><div class="wb-cover" id="wb-cv"></div>' +
         '<label class="wd-drop wb-one" id="wb-cd"><input type="file" accept="image/*" id="wb-cfile"><span>Drop the image here, or click to choose it</span></label></div>' +
       '<div class="wd-f" id="wb-bef"><span class="wd-lb">Before image <small>Optional. The same shot, unedited</small></span><div class="wb-cover" id="wb-bv"></div>' +
-        '<p class="wd-help">With both, the top of the lesson becomes a drag-across before and after.</p><label class="wd-drop wb-one" id="wb-bd"><input type="file" accept="image/*" id="wb-bfile"><span>Drop the before image here, or click to choose it</span></label></div></div>' +
+        '<label class="wd-drop wb-one" id="wb-bd"><input type="file" accept="image/*" id="wb-bfile"><span>Drop the before image here, or click to choose it</span></label></div></div>' +
       '<div class="wd-f" id="wb-bf"><span class="wd-lb"><span id="wb-bl">Your post</span> <small>Build it one section at a time</small></span><ol class="wb-list" id="wb-list"></ol>' +
         '<div class="wb-add"><button type="button" data-add="text">' + PLUS + 'Text</button><button type="button" data-add="head">' + PLUS + 'Heading</button><button type="button" data-add="img">' + PLUS + 'Images</button></div>' +
-        '<p class="wd-help">The sections appear in this order. Put an images section where you want those images to sit, so there\'s no need to write "Image 1" in the text. One image sits full width; two or more sit side by side. Only send photographs you took yourself.</p>' +
         '<p class="wd-saved" id="wb-saved" aria-live="polite"></p></div>' +
       '<div class="wd-f" id="wd-xf" hidden><label for="wd-x">Your post</label><textarea class="wd-ta" id="wd-x" spellcheck="true" placeholder="Paste or write your post here."></textarea>' +
         '<p class="wd-help" id="wd-xh">Put each heading on its own line. Write "Refer to Image 3" where a photo goes, and the photo will sit right there in the lesson.</p><p class="wd-saved" id="wd-saved" aria-live="polite"></p></div>' +
@@ -67,13 +65,13 @@
         '<div class="wd-cb"><i data-icon="search"></i><input class="wd-in" id="wd-la" type="search" role="combobox" aria-expanded="false" aria-controls="wd-res" aria-autocomplete="list" autocomplete="off" placeholder="Search ' + IX.length + ' lessons, deep dives and articles"><ul class="wd-res" id="wd-res" role="listbox" hidden></ul></div></div>' +
       '<p class="wd-err" id="wd-err" role="alert"></p>' +
       '<p class="wd-help" id="wd-gn">It goes live in Learn under Deep dives as soon as it\'s built, usually within ten minutes. If anything needs changing, edit your post and send it again: it updates the same lesson.</p>' +
-      '<div class="wd-go"><button class="btn" type="button" id="wd-make"><i data-icon="upload"></i>Publish my deep dive</button><p id="wd-left" aria-live="polite"></p></div>' +
+      '<div class="wd-go"><button class="btn" type="button" id="wd-make"><i data-icon="upload"></i>Publish my deep dive</button></div>' +
     '</form>' +
     '<section class="wd-run" id="wd-run" aria-live="polite"><h2 class="caps" id="wd-rh">Building your deep dive</h2><p style="margin:0;font-size:16px">You can close this page. It\'ll be here when you come back.</p>' +
       '<ol class="wd-steps"><li>Sending your post and photos</li><li>Claude is sorting it into steps and placing the photos</li><li>Building the lesson in the COAP layout</li><li>Publishing it in Learn</li></ol></section>' +
     '<section class="wd-draft" id="wd-draft" aria-label="Your draft"></section>' +
     '<div class="wd-sent" id="wd-sent" role="status"></div>' +
-    '</div><aside class="wd-side"><div class="wd-box"><h2 class="caps" id="wd-tph">Writing a good one</h2><ul class="wd-tips" id="wd-tips"></ul></div><div class="wd-box"><h2 class="caps">Posts to edit</h2><input class="wd-in" id="wd-ms" type="search" placeholder="Search by title" aria-label="Search the posts" style="margin-bottom:10px"><ul class="wd-mine" id="wd-mine"><li class="none">Loading…</li></ul></div></aside></div></div>' +
+    '</div><aside class="wd-side"><div class="wd-box"><h2 class="caps">Posts to edit</h2><input class="wd-in" id="wd-ms" type="search" placeholder="Search by title" aria-label="Search the posts" style="margin-bottom:10px"><ul class="wd-mine" id="wd-mine"><li class="none">Loading…</li></ul></div></aside></div></div>' +
     '<div class="wd-pv" id="wd-pv" role="dialog" aria-modal="true" aria-label="Your deep dive"><div class="wd-pv-bar"><span id="wd-pvt">Your deep dive, as members see it</span><button class="btn sm" type="button" id="wd-close">Close</button></div><iframe title="The draft lesson" src="about:blank" id="wd-if"></iframe></div>';
   icons(root);
 
@@ -106,7 +104,6 @@
     $('wd-run').querySelectorAll('li').forEach(function (li, i) { li.textContent = T.steps[i]; });
     $('wd-ty').hidden = !b; $('wd-lf').hidden = b; $('wd-nh').hidden = true; if (b) $('wd-no').hidden = true;
     $('wb-bef').hidden = b;
-    $('wd-tph').textContent = 'Writing a good ' + T.hd; $('wd-tips').innerHTML = T.tips.map(function (x) { return '<li>' + he(x) + '</li>'; }).join('');
     if (typeof refresh === 'function') refresh();
     $('wb-cl').textContent = b ? 'Main photograph' : 'Finished image'; $('wb-cs').textContent = b ? 'It sits at the top of the article' : 'Your finished edit. It sits at the top of the lesson';
     $('wb-bl').textContent = b ? 'Your article' : 'Your ' + T.hd;
@@ -454,12 +451,6 @@
       }
     });
     $('wd-ol').innerHTML = h;
-    var todo = [['Title', !!t.value.trim(), 'wd-t'], ['Your name', !!$('wb-au').value.trim(), 'wb-au'], [b ? 'Main photograph' : 'Finished image', !!cover, 'wb-cf'], ['Some text', allText().trim().length >= 80, (wl.querySelector('.wb-b[data-k=text]') || wl).id || 'wb-bf']];
-    if (emptyImg) todo.push(['Fill or remove the empty images section', false, ([].filter.call(wl.querySelectorAll('.wb-b[data-k=img]'), function (x) { return !x.querySelector('.wb-ph li'); })[0] || wl).id || 'wb-bf']);
-    var left = todo.filter(function (x) { return !x[1]; }).length;
-    $('wd-todo').innerHTML = todo.map(function (x) { return '<li class="' + (x[1] ? 'ok' : 'no') + '"><button type="button" data-go="' + x[2] + '">' + he(x[0]) + '</button></li>'; }).join('');
-    put($('wd-left'), left ? left + (left === 1 ? ' thing' : ' things') + ' left to add before you publish.' : 'Ready to publish: ' + total + ' words and ' + pics + (pics === 1 ? ' image.' : ' images.'));
-    var lc = left ? '' : 'ok'; if ($('wd-left').className !== lc) $('wd-left').className = lc;
   }
   var rft; function soon() { clearTimeout(rft); rft = setTimeout(refresh, 120); }
   $('wd-form').addEventListener('input', soon);
@@ -529,14 +520,19 @@
 
   $('wd-make').addEventListener('click', function () {
     var err = $('wd-err'); err.textContent = '';
-    if (!t.value.trim()) { err.textContent = 'Give it a title first.'; t.focus(); return; }
-    var blog = isBlog(), bp = null;
-    if (!$('wb-au').value.trim()) { err.textContent = 'Add your name under Author.'; $('wb-au').focus(); return; }
+    var blog = isBlog(), bp = blogPayload(), miss = [], first = null;
+    function need(what, el) { miss.push(what); if (!first) first = el; }
+    if (!t.value.trim()) need('a title', t);
+    if (!$('wb-au').value.trim()) need('your name under Author', $('wb-au'));
+    if (!cover) need(blog ? 'the main photograph' : 'the finished image', $('wb-cf'));
+    if (bp.len < 80) need('some text', wl.querySelector('textarea') || $('wb-bf'));
+    if (bp.empty) need('an image in the empty images section (or remove that section)', $('wb-bf'));
+    if (miss.length) {
+      err.textContent = 'Before you publish, add ' + (miss.length > 1 ? miss.slice(0, -1).join(', ') + ' and ' + miss[miss.length - 1] : miss[0]) + '.';
+      if (first.focus && first.matches('input, textarea')) first.focus(); else first.scrollIntoView({ block: 'center' });
+      return;
+    }
     store.set(WHO, $('wb-au').value.trim());
-    if (!cover) { err.textContent = blog ? 'Add the main photograph for the top of the article.' : 'Add your finished image for the top of the lesson.'; return; }
-    bp = blogPayload();
-    if (bp.empty) { err.textContent = 'One of your images sections is empty. Add an image, or remove that section.'; return; }
-    if (bp.len < 80) { err.textContent = 'It looks very short. Add some text sections.'; return; }
     var b = $('wd-make'), LBL = TXT[kind()].btn; b.disabled = true; b.lastChild.textContent = 'Sending…';
     run.classList.add('on'); $('wd-form').hidden = true; stepTo(0);
     post(blog ? { action: 'send', kind: 'blog', key: KEY, type: d.querySelector('input[name=ty]:checked').value, title: t.value.trim(), text: bp.text, author: $('wb-au').value.trim(), photos: bp.photos }
