@@ -32,9 +32,9 @@
     '<form class="wd-form" id="wd-form" onsubmit="return false">' +
       '<p class="wd-editing" id="wd-ed" hidden></p>' +
       '<div class="wd-f"><span class="wd-lb">Which one?</span><div class="wd-ser" role="radiogroup" aria-label="Which series">' +
+        '<label id="wd-blab" hidden><input type="radio" name="ser" value="blog">Blog post</label>' +
         '<label><input type="radio" name="ser" value="dd" checked>Deep Dive Sunday <b id="wd-ndd">#</b></label>' +
-        '<label><input type="radio" name="ser" value="ss">Slider Sunday <b id="wd-nss">#</b></label>' +
-        '<label id="wd-blab" hidden><input type="radio" name="ser" value="blog">Blog post</label></div>' +
+        '<label><input type="radio" name="ser" value="ss">Slider Sunday <b id="wd-nss">#</b></label></div>' +
         '<p class="wd-help" id="wd-nh" hidden>The number fills itself in. <button type="button" class="tlink" id="wd-nch" style="background:none;border:0;padding:0;font:inherit;cursor:pointer">Change it</button></p>' +
         '<input class="wd-in" id="wd-no" type="number" min="1" max="999" hidden aria-label="Number"></div>' +
       '<div class="wd-f" id="wd-ty" hidden><span class="wd-lb">What kind of article?</span><div class="wd-ser" role="radiogroup" aria-label="What kind of article">' +
