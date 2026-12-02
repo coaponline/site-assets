@@ -232,6 +232,33 @@
       }).catch(function () {});
     });
   }
+  /* Ambassadors also get "Write" links in the profile menu, on every member page. Whether someone is an ambassador is asked of Kajabi
+     (can they open the Ambassadors course?) at most twice a day per browser, and remembered. Nobody else sees the links. */
+  function ambMenu() {
+    var KEY = 'coap-amb', c = null;
+    try { c = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+    function draw(href) {
+      if (!href) return;
+      var tries = 0, iv = setInterval(function () {
+        var m = document.querySelector('.hdr .menu.mm');
+        if (!m) { if (++tries > 40) clearInterval(iv); return; }
+        clearInterval(iv); if (m.querySelector('.mm-amb')) return;
+        var at = [].filter.call(m.querySelectorAll('h3'), function (h) { return /your account/i.test(h.textContent); })[0]; if (!at) return;
+        var ic = (window.COAP && window.COAP.icon) ? window.COAP.icon('pen') : '';
+        at.insertAdjacentHTML('beforebegin', '<h3 class="mm-amb">Ambassadors</h3><a href="' + href + '#blog">' + ic + 'Write a blog post</a><a href="' + href + '">' + ic + 'Write a deep dive</a>');
+      }, 300);
+    }
+    if (c && c.t && Date.now() - c.t < 432e5) { draw(c.h); return; }
+    fetch('/products/ambassadors', { credentials: 'same-origin' }).then(function (r) {
+      if (!r.ok || !/\/products\/ambassadors\/?$/.test(new URL(r.url).pathname)) return '';
+      return r.text();
+    }).then(function (t) {
+      var a = t ? new DOMParser().parseFromString(t, 'text/html').querySelector('a[href*="/posts/2201939021"]') : null, href = a ? rel(a.getAttribute('href')) : '';
+      try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), h: href })); } catch (e) {}
+      draw(href);
+    }).catch(function () {});
+  }
+  ambMenu();
   /* Ambassadors (people Kajabi lets into the Ambassadors course) get a way into their send page from the Deep dives shelf. Nobody else sees it. */
   function sendLink(main) {
     var slots = $$('[data-dd-send]', main); if (!slots.length) return;

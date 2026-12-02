@@ -25,29 +25,36 @@
 
   var link = d.createElement('link'); link.rel = 'stylesheet'; link.href = (window.COAP_CDN || 'https://coaponline.github.io/site-assets/') + 'members/send.css?v=' + Math.floor(Date.now() / 6e5); d.head.appendChild(link);
 
+  var PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+      UP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+      DOWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+      BIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>';
   root.innerHTML =
     '<div class="wd"><div class="wd-top"><h2 class="caps" style="font-size:clamp(44px,6vw,76px);line-height:.9;font-style:italic;font-weight:900;transform:skewX(-8deg);transform-origin:left bottom">Write a <em id="wd-hd" style="font:inherit;color:var(--gold-d)">deep dive</em></h2>' +
-    '</div>' +
-    '<div class="wd-cols"><div style="display:grid;gap:18px">' +
-    '<form class="wd-form" id="wd-form" onsubmit="return false">' +
-      '<p class="wd-editing" id="wd-ed" hidden></p>' +
-      '<div class="wd-f"><span class="wd-lb">Which one?</span><div class="wd-ser" role="radiogroup" aria-label="Which series">' +
+      '<div class="wd-pick"><div class="wd-ser" role="radiogroup" aria-label="What are you writing?">' +
         '<label id="wd-blab" hidden><input type="radio" name="ser" value="blog">Blog post</label>' +
         '<label><input type="radio" name="ser" value="dd" checked>Deep Dive Sunday <b id="wd-ndd">#</b></label>' +
         '<label><input type="radio" name="ser" value="ss">Slider Sunday <b id="wd-nss">#</b></label></div>' +
         '<p class="wd-help" id="wd-nh" hidden>The number fills itself in. <button type="button" class="tlink" id="wd-nch" style="background:none;border:0;padding:0;font:inherit;cursor:pointer">Change it</button></p>' +
         '<input class="wd-in" id="wd-no" type="number" min="1" max="999" hidden aria-label="Number"></div>' +
+    '</div>' +
+    '<div class="wd-cols"><aside class="wd-rail" aria-label="Your post at a glance">' +
+      '<div class="wd-box"><h2 class="caps">Outline</h2><ol class="wd-ol" id="wd-ol"></ol></div>' +
+      '<div class="wd-box"><h2 class="caps">Before you publish</h2><ul class="wd-todo" id="wd-todo"></ul></div></aside>' +
+    '<div class="wd-mid">' +
+    '<form class="wd-form" id="wd-form" onsubmit="return false">' +
+      '<p class="wd-editing" id="wd-ed" hidden></p>' +
       '<div class="wd-f" id="wd-ty" hidden><span class="wd-lb">What kind of article?</span><div class="wd-ser" role="radiogroup" aria-label="What kind of article">' +
         '<label><input type="radio" name="ty" value="tutorial" checked>Tutorial</label><label><input type="radio" name="ty" value="trip">Trip report</label><label><input type="radio" name="ty" value="kit">Kit and opinion</label></div>' +
         '<p class="wd-help">Blog posts are public: anyone can read them, and they show up in Google.</p></div>' +
-      '<div class="wd-f"><label for="wd-t">Title</label><input class="wd-in" id="wd-t" autocomplete="off" placeholder="For example: Point Color and range masks"></div>' +
-      '<div class="wd-f" id="wb-auf"><label for="wb-au">Author <small>Your name, as it should be shown</small></label><input class="wd-in" id="wb-au" autocomplete="name" placeholder="Your name"></div>' +
-      '<div class="wd-f" id="wb-cf"><span class="wd-lb"><span id="wb-cl">Main image</span> <small id="wb-cs">It sits at the top</small></span><div class="wb-cover" id="wb-cv"></div>' +
+      '<div class="wd-row"><div class="wd-f"><label for="wd-t">Title</label><input class="wd-in" id="wd-t" autocomplete="off" placeholder="For example: Point Color and range masks"></div>' +
+      '<div class="wd-f" id="wb-auf"><label for="wb-au">Author</label><input class="wd-in" id="wb-au" autocomplete="name" placeholder="Your name"></div></div>' +
+      '<div class="wd-row two"><div class="wd-f" id="wb-cf"><span class="wd-lb"><span id="wb-cl">Main image</span> <small id="wb-cs">It sits at the top</small></span><div class="wb-cover" id="wb-cv"></div>' +
         '<label class="wd-drop wb-one" id="wb-cd"><input type="file" accept="image/*" id="wb-cfile"><span>Drop the image here, or click to choose it</span></label></div>' +
-      '<div class="wd-f" id="wb-bef"><span class="wd-lb">Before image <small>Optional. Add the unedited shot and the top of the lesson becomes a drag-across before and after.</small></span><div class="wb-cover" id="wb-bv"></div>' +
-        '<label class="wd-drop wb-one" id="wb-bd"><input type="file" accept="image/*" id="wb-bfile"><span>Drop the before image here, or click to choose it</span></label></div>' +
+      '<div class="wd-f" id="wb-bef"><span class="wd-lb">Before image <small>Optional. The same shot, unedited</small></span><div class="wb-cover" id="wb-bv"></div>' +
+        '<p class="wd-help">With both, the top of the lesson becomes a drag-across before and after.</p><label class="wd-drop wb-one" id="wb-bd"><input type="file" accept="image/*" id="wb-bfile"><span>Drop the before image here, or click to choose it</span></label></div></div>' +
       '<div class="wd-f" id="wb-bf"><span class="wd-lb"><span id="wb-bl">Your post</span> <small>Build it one section at a time</small></span><ol class="wb-list" id="wb-list"></ol>' +
-        '<div class="wb-add"><span>Add a section:</span><button type="button" class="btn sm" data-add="text">Text</button><button type="button" class="btn sm" data-add="head">Heading</button><button type="button" class="btn sm" data-add="img">Images</button></div>' +
+        '<div class="wb-add"><button type="button" data-add="text">' + PLUS + 'Text</button><button type="button" data-add="head">' + PLUS + 'Heading</button><button type="button" data-add="img">' + PLUS + 'Images</button></div>' +
         '<p class="wd-help">The sections appear in this order. Put an images section where you want those images to sit, so there\'s no need to write "Image 1" in the text. One image sits full width; two or more sit side by side. Only send photographs you took yourself.</p>' +
         '<p class="wd-saved" id="wb-saved" aria-live="polite"></p></div>' +
       '<div class="wd-f" id="wd-xf" hidden><label for="wd-x">Your post</label><textarea class="wd-ta" id="wd-x" spellcheck="true" placeholder="Paste or write your post here."></textarea>' +
@@ -59,32 +66,35 @@
         '<div class="wd-sug" id="wd-sug" hidden><span>Mentioned in your post:</span></div>' +
         '<div class="wd-cb"><i data-icon="search"></i><input class="wd-in" id="wd-la" type="search" role="combobox" aria-expanded="false" aria-controls="wd-res" aria-autocomplete="list" autocomplete="off" placeholder="Search ' + IX.length + ' lessons, deep dives and articles"><ul class="wd-res" id="wd-res" role="listbox" hidden></ul></div></div>' +
       '<p class="wd-err" id="wd-err" role="alert"></p>' +
-      '<div class="wd-go"><button class="btn" type="button" id="wd-make"><i data-icon="upload"></i>Publish my deep dive</button>' +
-        '<p id="wd-gn">It goes live in Learn under Deep dives as soon as it\'s built, usually within ten minutes. If anything needs changing, edit your post and send it again: it updates the same lesson.</p></div>' +
+      '<p class="wd-help" id="wd-gn">It goes live in Learn under Deep dives as soon as it\'s built, usually within ten minutes. If anything needs changing, edit your post and send it again: it updates the same lesson.</p>' +
+      '<div class="wd-go"><button class="btn" type="button" id="wd-make"><i data-icon="upload"></i>Publish my deep dive</button><p id="wd-left" aria-live="polite"></p></div>' +
     '</form>' +
     '<section class="wd-run" id="wd-run" aria-live="polite"><h2 class="caps" id="wd-rh">Building your deep dive</h2><p style="margin:0;font-size:16px">You can close this page. It\'ll be here when you come back.</p>' +
       '<ol class="wd-steps"><li>Sending your post and photos</li><li>Claude is sorting it into steps and placing the photos</li><li>Building the lesson in the COAP layout</li><li>Publishing it in Learn</li></ol></section>' +
     '<section class="wd-draft" id="wd-draft" aria-label="Your draft"></section>' +
     '<div class="wd-sent" id="wd-sent" role="status"></div>' +
-    '</div><aside class="wd-side"><div class="wd-box"><h2 class="caps">Posts to edit</h2><input class="wd-in" id="wd-ms" type="search" placeholder="Search by title" aria-label="Search the posts" style="margin-bottom:10px"><ul class="wd-mine" id="wd-mine"><li class="none">Loading…</li></ul></div></aside></div></div>' +
+    '</div><aside class="wd-side"><div class="wd-box"><h2 class="caps" id="wd-tph">Writing a good one</h2><ul class="wd-tips" id="wd-tips"></ul></div><div class="wd-box"><h2 class="caps">Posts to edit</h2><input class="wd-in" id="wd-ms" type="search" placeholder="Search by title" aria-label="Search the posts" style="margin-bottom:10px"><ul class="wd-mine" id="wd-mine"><li class="none">Loading…</li></ul></div></aside></div></div>' +
     '<div class="wd-pv" id="wd-pv" role="dialog" aria-modal="true" aria-label="Your deep dive"><div class="wd-pv-bar"><span id="wd-pvt">Your deep dive, as members see it</span><button class="btn sm" type="button" id="wd-close">Close</button></div><iframe title="The draft lesson" src="about:blank" id="wd-if"></iframe></div>';
   icons(root);
 
   /* ---- deep dive or blog post: the same form, with different words ---- */
   var TXT = {
-    dd: { hd: 'deep dive', btn: 'Publish my deep dive', rh: 'Building your deep dive', pvt: 'Your deep dive, as members see it', tp: 'For example: Point Color and range masks',
+    dd: { tips: ['One technique in each deep dive. If it needs two, write two.', 'Start with the finished image, so people can see where they\'re heading.', 'Give each stage a heading, then put its steps underneath.', 'Screenshot the panel you\'re talking about and put it straight after the words.', 'Write menu paths in full, like Right click > Stacking > Group into Stack.'],
+          hd: 'deep dive', btn: 'Publish my deep dive', rh: 'Building your deep dive', pvt: 'Your deep dive, as members see it', tp: 'For example: Point Color and range masks',
           xh: 'Put each heading on its own line. Write "Refer to Image 3" where a photo goes, and the photo will sit right there in the lesson.',
           phh: 'Photo 1 is the After and photo 2 the Before. Together they make the drag-across slider at the top of the lesson. You don\'t need to write "Image 1" on the photos.',
-          gn: 'It goes live in Learn under Deep dives as soon as it\'s built, usually within ten minutes. To change it later, press Edit next to it under Your posts, make the change and publish again.',
+          gn: 'It goes live in Learn under Deep dives as soon as it\'s built, usually within ten minutes. To change it later, press Edit next to it under Posts to edit, make the change and publish again.',
           steps: ['Sending your post and images', 'Claude is sorting it into steps and placing the images', 'Building the lesson in the COAP layout', 'Publishing it in Learn'] },
-    ss: { hd: 'Slider Sunday', btn: 'Publish my Slider Sunday', rh: 'Building your Slider Sunday', pvt: 'Your Slider Sunday, as members see it', tp: 'For example: Contrast in Lightroom',
+    ss: { tips: ['One slider or one tool.', 'Say what it does, when you\'d reach for it and when you\'d leave it alone.', 'Show it on one shot, with a before image so people can drag across.', 'Describe which way to move it and what to watch for. Skip exact numbers, because every shot needs something different.', 'List any shortcut keys at the end.'],
+          hd: 'Slider Sunday', btn: 'Publish my Slider Sunday', rh: 'Building your Slider Sunday', pvt: 'Your Slider Sunday, as members see it', tp: 'For example: Contrast in Lightroom',
           xh: '', phh: '',
-          gn: 'It goes live in Learn under Deep dives as soon as it\'s built, usually within ten minutes. To change it later, press Edit next to it under Your posts, make the change and publish again.',
+          gn: 'It goes live in Learn under Deep dives as soon as it\'s built, usually within ten minutes. To change it later, press Edit next to it under Posts to edit, make the change and publish again.',
           steps: ['Sending your post and images', 'Claude is sorting it into steps and placing the images', 'Building the lesson in the COAP layout', 'Publishing it in Learn'] },
-    blog: { hd: 'blog post', btn: 'Publish my blog post', rh: 'Building your blog post', pvt: 'Your blog post, in the new article design', tp: 'For example: How to focus in the dark',
+    blog: { tips: ['Anyone can find a blog post in Google, so write for someone who\'s never heard of COAP.', 'Open with the problem you\'re solving or the place you went.', 'Add a heading every few paragraphs so it\'s easy to scan.', 'Put each image right after the paragraph that talks about it.', 'Use only photographs you took yourself.'],
+          hd: 'blog post', btn: 'Publish my blog post', rh: 'Building your blog post', pvt: 'Your blog post, in the new article design', tp: 'For example: How to focus in the dark',
           xh: 'Put each heading on its own line. Write "Image 3" where a photo goes, and the photo will sit right there in the article.',
           phh: 'Photo 1 is the main photograph at the top of the article. Only send photographs you took yourself.',
-          gn: 'It goes live on the COAP blog as soon as it\'s built, usually within ten minutes. To change it later, press Edit next to it under Your posts, make the change and publish again.',
+          gn: 'It goes live on the COAP blog as soon as it\'s built, usually within ten minutes. To change it later, press Edit next to it under Posts to edit, make the change and publish again.',
           steps: ['Sending your post and photos', 'Claude is sorting it and placing the photos', 'Building the article in the COAP layout', 'Publishing it on the blog'] }
   };
   function kind() { return d.querySelector('input[name=ser]:checked').value; }   /* dd, ss or blog */
@@ -96,6 +106,8 @@
     $('wd-run').querySelectorAll('li').forEach(function (li, i) { li.textContent = T.steps[i]; });
     $('wd-ty').hidden = !b; $('wd-lf').hidden = b; $('wd-nh').hidden = true; if (b) $('wd-no').hidden = true;
     $('wb-bef').hidden = b;
+    $('wd-tph').textContent = 'Writing a good ' + T.hd; $('wd-tips').innerHTML = T.tips.map(function (x) { return '<li>' + he(x) + '</li>'; }).join('');
+    if (typeof refresh === 'function') refresh();
     $('wb-cl').textContent = b ? 'Main photograph' : 'Finished image'; $('wb-cs').textContent = b ? 'It sits at the top of the article' : 'Your finished edit. It sits at the top of the lesson';
     $('wb-bl').textContent = b ? 'Your article' : 'Your ' + T.hd;
     if (typeof renumber === 'function') renumber();
@@ -247,14 +259,17 @@
   $('wb-au').addEventListener('change', function () { store.set(WHO, $('wb-au').value.trim()); });
   function blk(kind, val, cap) {
     var li = d.createElement('li'); li.className = 'wb-b'; li.setAttribute('data-k', kind);
-    var bar = '<div class="wb-bar"><b>' + KLBL[kind] + '</b><button type="button" data-mv="-1" aria-label="Move this section up">&uarr;</button><button type="button" data-mv="1" aria-label="Move this section down">&darr;</button><button type="button" data-rm aria-label="Remove this section">&times;</button></div>';
+    var bar = '<div class="wb-bar"><b>' + KLBL[kind] + '</b><span class="wb-wc"></span><button type="button" data-mv="-1" aria-label="Move this section up">' + UP + '</button><button type="button" data-mv="1" aria-label="Move this section down">' + DOWN + '</button><button type="button" data-rm aria-label="Remove this section">' + BIN + '</button></div>';
     if (kind === 'head') li.innerHTML = bar + '<input class="wd-in" placeholder="A heading for the next part" aria-label="Heading">';
-    else if (kind === 'text') li.innerHTML = bar + '<textarea class="wd-ta wb-ta" spellcheck="true" placeholder="Write or paste this part of the article." aria-label="Text"></textarea>';
+    else if (kind === 'text') li.innerHTML = bar + '<textarea class="wd-ta wb-ta" spellcheck="true"  placeholder="Write or paste this part." aria-label="Text"></textarea>';
     else li.innerHTML = bar + '<ul class="wd-ph wb-ph"></ul><label class="wd-drop"><input type="file" accept="image/*" multiple><span>Drop images here, or click to choose them</span><small>Add one, or several to sit side by side.</small></label><input class="wd-in" placeholder="Caption (optional): what the images show" aria-label="Caption">';
     var f = li.querySelector('input.wd-in, textarea'); if (kind === 'img') f = li.querySelector('input.wd-in');
     if (kind === 'img') { if (cap) f.value = cap; } else if (val) f.value = val;
+    li.insertAdjacentHTML('beforeend', '<div class="wb-ins" role="group" aria-label="Add a section below this one"><span>Add below</span><button type="button" data-ins="text">' + PLUS + 'Text</button><button type="button" data-ins="head">' + PLUS + 'Heading</button><button type="button" data-ins="img">' + PLUS + 'Images</button></div>');
+    li.id = 'wb-s' + (++SEQ);
     wl.appendChild(li); return li;
   }
+  var SEQ = 0;
   /* an images section holds one or more images, in the order they were added */
   function addShots(li, files) {
     var list = Array.prototype.filter.call(files, function (f) { return /^image\//.test(f.type); });
@@ -282,6 +297,8 @@
   $('wb-bf').addEventListener('click', function (e) {
     var a = e.target.closest('[data-add]'); if (a) { var n = blk(a.getAttribute('data-add')); var f = n.querySelector('textarea, input.wd-in'); if (f && n.getAttribute('data-k') !== 'img') f.focus(); wbKeep(); return; }
     var li = e.target.closest('.wb-b'); if (!li) return;
+    var ins = e.target.closest('[data-ins]');
+    if (ins) { var nb = blk(ins.getAttribute('data-ins')); wl.insertBefore(nb, li.nextSibling); var nf = nb.querySelector('textarea, input.wd-in'); if (nf && nb.getAttribute('data-k') !== 'img') nf.focus(); wbKeep(); return; }
     var mv = e.target.closest('[data-mv]');
     if (mv) { var up = mv.getAttribute('data-mv') === '-1', o = up ? li.previousElementSibling : li.nextElementSibling; if (o) wl.insertBefore(up ? li : o, up ? o : li); wbKeep(); return; }
     if (e.target.closest('[data-rm]')) { li.remove(); wbKeep(); return; }
@@ -411,6 +428,51 @@
     if (!e.target.closest('#wd-edx')) return;
     endEdit(); t.value = ''; wl.innerHTML = ''; blk('text'); setCover(''); setBefore('');
   });
+
+  /* ---- the outline (left), the checklist, and what's left to do beside the publish button ----
+     All three are redrawn from the form whenever it changes. */
+  function words(v) { v = v.trim(); return v ? v.split(/\s+/).length : 0; }
+  function refresh() {
+    if (!wl || !$('wd-ol')) return;
+    function put(el, v) { if (el && el.textContent !== v) el.textContent = v; }
+    var b = isBlog(), h = '', total = 0, pics = (cover ? 1 : 0) + (!b && before ? 1 : 0), emptyImg = 0;
+    function row(id, cls, label, meta) { return '<li class="' + cls + '"><button type="button" data-go="' + id + '"><b>' + he(label) + '</b>' + (meta ? '<small>' + he(meta) + '</small>' : '') + '</button></li>'; }
+    h += row('wd-t', 'k-top' + (t.value.trim() ? '' : ' no'), t.value.trim() || 'No title yet', '');
+    h += row('wb-cf', 'k-top' + (cover ? '' : ' no'), cover ? (b ? 'Main photograph' : (before ? 'Finished and before images' : 'Finished image')) : (b ? 'No main photograph yet' : 'No finished image yet'), '');
+    [].forEach.call(wl.children, function (li) {
+      var k = li.getAttribute('data-k'), wc = li.querySelector('.wb-wc');
+      if (k === 'head') { var hv = li.querySelector('input.wd-in').value.trim(); h += row(li.id, 'k-head' + (hv ? '' : ' no'), hv || 'Heading with no words yet', ''); }
+      else if (k === 'text') {
+        var ta = li.querySelector('textarea'), v = ta.value, w = words(v); total += w;
+        ta.style.height = 'auto'; ta.style.height = Math.max(120, ta.scrollHeight + 2) + 'px';
+        put(wc, w ? w + (w === 1 ? ' word' : ' words') : '');
+        h += row(li.id, 'k-text' + (w ? '' : ' no'), w ? v.trim().split(/\s+/).slice(0, 7).join(' ') + (w > 7 ? '…' : '') : 'Empty text section', w ? w + (w === 1 ? ' word' : ' words') : '');
+      } else {
+        var n = li.querySelectorAll('.wb-ph li').length; pics += n; if (!n) emptyImg++;
+        put(wc, n ? n + (n === 1 ? ' image' : ' images') : '');
+        h += row(li.id, 'k-img' + (n ? '' : ' no'), n ? n + (n === 1 ? ' image' : ' images') + (n > 1 ? ', side by side' : '') : 'No images added yet', li.querySelector('input.wd-in').value.trim());
+      }
+    });
+    $('wd-ol').innerHTML = h;
+    var todo = [['Title', !!t.value.trim(), 'wd-t'], ['Your name', !!$('wb-au').value.trim(), 'wb-au'], [b ? 'Main photograph' : 'Finished image', !!cover, 'wb-cf'], ['Some text', allText().trim().length >= 80, (wl.querySelector('.wb-b[data-k=text]') || wl).id || 'wb-bf']];
+    if (emptyImg) todo.push(['Fill or remove the empty images section', false, ([].filter.call(wl.querySelectorAll('.wb-b[data-k=img]'), function (x) { return !x.querySelector('.wb-ph li'); })[0] || wl).id || 'wb-bf']);
+    var left = todo.filter(function (x) { return !x[1]; }).length;
+    $('wd-todo').innerHTML = todo.map(function (x) { return '<li class="' + (x[1] ? 'ok' : 'no') + '"><button type="button" data-go="' + x[2] + '">' + he(x[0]) + '</button></li>'; }).join('');
+    put($('wd-left'), left ? left + (left === 1 ? ' thing' : ' things') + ' left to add before you publish.' : 'Ready to publish: ' + total + ' words and ' + pics + (pics === 1 ? ' image.' : ' images.'));
+    var lc = left ? '' : 'ok'; if ($('wd-left').className !== lc) $('wd-left').className = lc;
+  }
+  var rft; function soon() { clearTimeout(rft); rft = setTimeout(refresh, 120); }
+  $('wd-form').addEventListener('input', soon);
+  if (window.MutationObserver) new MutationObserver(soon).observe($('wd-form'), { childList: true, subtree: true });
+  window.addEventListener('resize', soon);
+  root.addEventListener('click', function (e) {
+    var g = e.target.closest('[data-go]'); if (!g) return;
+    var el = $(g.getAttribute('data-go')); if (!el) return;
+    var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
+    var f = el.matches('input, textarea') ? el : el.querySelector('textarea, input:not([type=file])'); if (f) f.focus({ preventScroll: true });
+  });
+  refresh();
 
   /* ---- send, then wait for the draft ---- */
   var steps = run.querySelectorAll('li'), poll;
