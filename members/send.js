@@ -52,7 +52,7 @@
         '<label class="wd-drop wb-one" id="wb-cd"><input type="file" accept="image/*" id="wb-cfile"><span>Drop the image here, or click to choose it</span></label></div>' +
       '<div class="wd-f" id="wb-bef"><span class="wd-lb">Before image <small>Optional. The same shot, unedited</small></span><div class="wb-cover" id="wb-bv"></div>' +
         '<label class="wd-drop wb-one" id="wb-bd"><input type="file" accept="image/*" id="wb-bfile"><span>Drop the before image here, or click to choose it</span></label></div></div>' +
-      '<div class="wd-f" id="wb-bf"><span class="wd-lb"><span id="wb-bl">Your post</span> <small>Build it one section at a time</small></span><ol class="wb-list" id="wb-list"></ol>' +
+      '<div class="wd-f" id="wb-bf"><span class="wd-lb"><span id="wb-bl">Your post</span></span><ol class="wb-list" id="wb-list"></ol>' +
         '<div class="wb-add"><button type="button" data-add="text">' + PLUS + 'Text</button><button type="button" data-add="head">' + PLUS + 'Heading</button><button type="button" data-add="img">' + PLUS + 'Images</button></div>' +
         '<p class="wd-saved" id="wb-saved" aria-live="polite"></p></div>' +
       '<div class="wd-f" id="wd-xf" hidden><label for="wd-x">Your post</label><textarea class="wd-ta" id="wd-x" spellcheck="true" placeholder="Paste or write your post here."></textarea>' +
@@ -60,7 +60,7 @@
       '<div class="wd-f" id="wd-pf" hidden><span class="wd-lb">Photos <small id="wd-pc">No photos yet</small></span><ul class="wd-ph" id="wd-ph"></ul>' +
         '<label class="wd-drop" id="wd-drop"><input type="file" accept="image/*" multiple id="wd-file"><span>Drop your photos here, or click to choose them</span><small>Add them in order. Drag to change the order.</small></label>' +
         '<p class="wd-help" id="wd-phh">Photo 1 is the After and photo 2 the Before. Together they make the drag-across slider at the top of the lesson. You don\'t need to write "Image 1" on the photos.</p></div>' +
-      '<div class="wd-f" id="wd-lf"><span class="wd-lb">Lessons it goes with <small>Every COAP lesson, deep dive and article</small></span><div class="wd-lsn" id="wd-lsn"></div>' +
+      '<div class="wd-f" id="wd-lf"><span class="wd-lb">Lessons it goes with</span><div class="wd-lsn" id="wd-lsn"></div>' +
         '<div class="wd-sug" id="wd-sug" hidden><span>Mentioned in your post:</span></div>' +
         '<div class="wd-cb"><i data-icon="search"></i><input class="wd-in" id="wd-la" type="search" role="combobox" aria-expanded="false" aria-controls="wd-res" aria-autocomplete="list" autocomplete="off" placeholder="Search ' + IX.length + ' lessons, deep dives and articles"><ul class="wd-res" id="wd-res" role="listbox" hidden></ul></div></div>' +
       '<p class="wd-err" id="wd-err" role="alert"></p>' +
@@ -81,18 +81,18 @@
           hd: 'deep dive', btn: 'Publish my deep dive', rh: 'Building your deep dive', pvt: 'Your deep dive, as members see it', tp: 'For example: Point Color and range masks',
           xh: 'Put each heading on its own line. Write "Refer to Image 3" where a photo goes, and the photo will sit right there in the lesson.',
           phh: 'Photo 1 is the After and photo 2 the Before. Together they make the drag-across slider at the top of the lesson. You don\'t need to write "Image 1" on the photos.',
-          gn: 'It goes live in Learn under Deep dives as soon as it\'s built, usually within ten minutes. To change it later, press Edit next to it under Posts to edit, make the change and publish again.',
+          gn: 'It goes live in Learn under Deep dives as soon as it\'s built, usually within ten minutes.',
           steps: ['Sending your post and images', 'Claude is sorting it into steps and placing the images', 'Building the lesson in the COAP layout', 'Publishing it in Learn'] },
     ss: { tips: ['One slider or one tool.', 'Say what it does, when you\'d reach for it and when you\'d leave it alone.', 'Show it on one shot, with a before image so people can drag across.', 'Describe which way to move it and what to watch for. Skip exact numbers, because every shot needs something different.', 'List any shortcut keys at the end.'],
           hd: 'Slider Sunday', btn: 'Publish my Slider Sunday', rh: 'Building your Slider Sunday', pvt: 'Your Slider Sunday, as members see it', tp: 'For example: Contrast in Lightroom',
           xh: '', phh: '',
-          gn: 'It goes live in Learn under Deep dives as soon as it\'s built, usually within ten minutes. To change it later, press Edit next to it under Posts to edit, make the change and publish again.',
+          gn: 'It goes live in Learn under Deep dives as soon as it\'s built, usually within ten minutes.',
           steps: ['Sending your post and images', 'Claude is sorting it into steps and placing the images', 'Building the lesson in the COAP layout', 'Publishing it in Learn'] },
     blog: { tips: ['Anyone can find a blog post in Google, so write for someone who\'s never heard of COAP.', 'Open with the problem you\'re solving or the place you went.', 'Add a heading every few paragraphs so it\'s easy to scan.', 'Put each image right after the paragraph that talks about it.', 'Use only photographs you took yourself.'],
           hd: 'blog post', btn: 'Publish my blog post', rh: 'Building your blog post', pvt: 'Your blog post, in the new article design', tp: 'For example: How to focus in the dark',
           xh: 'Put each heading on its own line. Write "Image 3" where a photo goes, and the photo will sit right there in the article.',
           phh: 'Photo 1 is the main photograph at the top of the article. Only send photographs you took yourself.',
-          gn: 'It goes live on the COAP blog as soon as it\'s built, usually within ten minutes. To change it later, press Edit next to it under Posts to edit, make the change and publish again.',
+          gn: 'It goes live on the COAP blog as soon as it\'s built, usually within ten minutes.',
           steps: ['Sending your post and photos', 'Claude is sorting it and placing the photos', 'Building the article in the COAP layout', 'Publishing it on the blog'] }
   };
   function kind() { return d.querySelector('input[name=ser]:checked').value; }   /* dd, ss or blog */
@@ -262,7 +262,7 @@
     else li.innerHTML = bar + '<ul class="wd-ph wb-ph"></ul><label class="wd-drop"><input type="file" accept="image/*" multiple><span>Drop images here, or click to choose them</span><small>Add one, or several to sit side by side.</small></label><input class="wd-in" placeholder="Caption (optional): what the images show" aria-label="Caption">';
     var f = li.querySelector('input.wd-in, textarea'); if (kind === 'img') f = li.querySelector('input.wd-in');
     if (kind === 'img') { if (cap) f.value = cap; } else if (val) f.value = val;
-    li.insertAdjacentHTML('beforeend', '<div class="wb-ins" role="group" aria-label="Add a section below this one"><span>Add below</span><button type="button" data-ins="text">' + PLUS + 'Text</button><button type="button" data-ins="head">' + PLUS + 'Heading</button><button type="button" data-ins="img">' + PLUS + 'Images</button></div>');
+    li.insertAdjacentHTML('beforeend', '<div class="wb-ins" role="group" aria-label="Add a section below this one"><button type="button" data-ins="text">' + PLUS + 'Text</button><button type="button" data-ins="head">' + PLUS + 'Heading</button><button type="button" data-ins="img">' + PLUS + 'Images</button></div>');
     li.id = 'wb-s' + (++SEQ);
     wl.appendChild(li); return li;
   }
