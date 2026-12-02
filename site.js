@@ -324,9 +324,16 @@
         '<div><p class="caps">Where your aviation photography <em>comes together.</em></p>' +
         '<button class="find" type="button" data-quickfind>' + icon('search') + '<span>Find a lesson, a replay or a date</span></button></div></div>' +
         '<div class="mf-cols">' +
+        (LIVE ?
+          /* the real site: the same short lists as the community's own footer, every link a real page (2 Dec 2026) */
+          '<div><h4>The Merge</h4><ul>' + L('Discussion', 'home.html') + L('Inspire', 'inspire.html') + L('Missions', 'shots.html') + L('Events', 'learn.html#live') + '</ul></div>' +
+          '<div><h4>Learn</h4><ul>' + L('Lessons', 'learn.html') + L('Tutorials', 'learn.html#tutorials') + L('Replays', 'learn.html#replays') + L('Steven\'s deep dives', 'learn.html#deep-dives') + L('Guides and podcast', 'learn.html#guides') + '</ul></div>' +
+          '<div><h4>Yours</h4><ul>' + L('Everything you own', 'library.html') + L('Gear Discounts', 'perks.html') + L('Account and billing', 'account.html') + L('Help', 'account.html#help') + '<li><a href="https://kolab.social" target="_blank" rel="noopener">K\u014dlab' + icon('ext') + '</a></li></ul></div>'
+        :
         '<div><h4>The Merge</h4><ul>' + L('Discussion', 'home.html#discussion') + L('Shots', 'shots.html') + L('This month\'s challenge', 'shots.html#challenge') + L('High Roller', 'shots.html#high-roller') + L('Get feedback', 'shots.html#feedback') + L('Live and replays', 'learn.html#live') + '</ul></div>' +
         '<div><h4>Learn</h4><ul>' + L('Lessons', 'learn.html') + L('Tutorials', 'learn.html#tutorials') + L('Replays', 'learn.html#replays') + L('Steven\'s deep dives', 'learn.html#deep-dives') + L('Guides and podcast', 'learn.html#guides') + (cohort ? L('My Academy', 'my-academy.html') : '') + '</ul></div>' +
-        '<div><h4>Yours</h4><ul>' + L('Everything you own', 'library.html#owned') + L('Gear Discounts', 'perks.html') + L('COAP Wings', 'wings.html') + L('Account and billing', 'account.html') + L('Help', 'account.html#help') + '<li><a href="https://kolab.social" target="_blank" rel="noopener">K\u014dlab' + icon('ext') + '</a></li></ul></div>' +
+        '<div><h4>Yours</h4><ul>' + L('Everything you own', 'library.html#owned') + L('Gear Discounts', 'perks.html') + L('COAP Wings', 'wings.html') + L('Account and billing', 'account.html') + L('Help', 'account.html#help') + '<li><a href="https://kolab.social" target="_blank" rel="noopener">K\u014dlab' + icon('ext') + '</a></li></ul></div>'
+        ) +
         '</div></div>' + base_ + '</div>';
     }
     return '<div class="wrap"><div class="cols">' +

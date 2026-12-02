@@ -909,7 +909,7 @@
     routes: {
       'home.html': COMMUNITY + '/', 'inspire.html': COMMUNITY + '/inspire', 'shots.html': COMMUNITY + '/shots', 'learn.html#live': COMMUNITY + '/events',
       'learn.html': '/products/learning-resources', 'library.html': '/library', 'login.html': '/login',
-      'perks.html': '/clifton', 'account.html': '/settings/account', 'challenge.html': COMMUNITY + '/shots',
+      'perks.html': '/clifton', 'account.html': '/settings/account', 'account.html#help': '/contact', 'challenge.html': COMMUNITY + '/shots',
       'challenge-academy.html': COMMUNITY + '/shots', 'high-roller.html': COMMUNITY + '/shots', 'wings.html': '/library', 'my-academy.html': '/library',
       'live.html': '/products/learning-resources', 'course.html': '/products/learning-resources', 'lesson.html': '/products/learning-resources'
     }
