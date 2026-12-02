@@ -131,8 +131,8 @@
   }
   /* a post can be edited when we hold what was sent (p.src, read through the send script with the key) and its images sit in our own storage */
   function edBtn(p, k) {
-    var m = /^(https:\/\/coaponline\.github\.io\/site-assets\/(?:deep-dives|blog)\/[\w-]+\/)\d+\.jpg$/.exec(p.cover || '');
-    return m && p.src ? '<button type="button" class="wd-edb" data-src="' + he(p.src) + '" data-dir="' + he(m[1]) + '" data-k="' + k + '" data-no="' + he(p.no || '') + '" data-t="' + he(p.card || '') + '" data-ty="' + he(p.type || '') + '">Edit</button>' : '';
+    var m = /^(https:\/\/coaponline\.github\.io\/site-assets\/(?:deep-dives|blog)\/[\w-]+\/)(\d+)\.jpg$/.exec(p.cover || '');
+    return m && p.src ? '<button type="button" class="wd-edb" data-src="' + he(p.src) + '" data-cv="' + (m[2] | 0) + '" data-bf="' + (p.before | 0) + '" data-dir="' + he(m[1]) + '" data-k="' + k + '" data-no="' + he(p.no || '') + '" data-t="' + he(p.card || '') + '" data-ty="' + he(p.type || '') + '">Edit</button>' : '';
   }
   get('action=mine').then(function (r) {
     mine = (r && r.posts) || [];
@@ -362,10 +362,15 @@
           }
         });
       } else {
-        /* written before the section builder: the words go in one text section, the other images in one images section to place */
-        setCover(im(1)); if (k !== 'blog' && o.imgs.length > 1) setBefore(im(2));
+        /* written before the section builder. Its top image is whichever one was used when it was built (not always photo 1), and
+           there's a before image only if it was built with one. The words go in one text section and the other images in one images
+           section. Sending renumbers the images (top image first), so "Image 6" in the words is renumbered to match. */
+        var cv = +btn.getAttribute('data-cv') || 1, bf = k === 'blog' ? 0 : +btn.getAttribute('data-bf') || 0, map = {}, nx = 1, rest = [];
+        map[cv] = nx++; if (bf && bf !== cv) map[bf] = nx++;
+        for (var q = 1; q <= o.imgs.length; q++) if (!map[q]) { map[q] = nx++; rest.push(im(q)); }
+        text = text.replace(/(images?\s+)(\d+(?:\s*(?:,|&|and|to|-)\s*\d+)*)/gi, function (all, w, nums) { return w + nums.replace(/\d+/g, function (z) { return map[+z] || z; }); });
+        setCover(im(cv)); if (bf && bf !== cv) setBefore(im(bf));
         blk('text', text);
-        var rest = o.imgs.slice(k === 'blog' ? 1 : 2);
         if (rest.length) { var li2 = blk('img'), ul2 = li2.querySelector('.wb-ph'); rest.forEach(function (u) { var th = d.createElement('li'); th.setAttribute('data-src', u); th.innerHTML = '<img alt="" src="' + u + '"><button type="button" class="x" aria-label="Remove this image">&times;</button>'; ul2.appendChild(th); }); }
       }
       if (!wl.children.length) blk('text');
