@@ -34,7 +34,7 @@
         '<label><input type="radio" name="ser" value="dd" checked>Deep Dive Sunday <b id="wd-ndd">#</b></label>' +
         '<label><input type="radio" name="ser" value="ss">Slider Sunday <b id="wd-nss">#</b></label>' +
         '<label id="wd-blab" hidden><input type="radio" name="ser" value="blog">Blog post</label></div>' +
-        '<p class="wd-help" id="wd-nh">The number fills itself in. <button type="button" class="tlink" id="wd-nch" style="background:none;border:0;padding:0;font:inherit;cursor:pointer">Change it</button></p>' +
+        '<p class="wd-help" id="wd-nh" hidden>The number fills itself in. <button type="button" class="tlink" id="wd-nch" style="background:none;border:0;padding:0;font:inherit;cursor:pointer">Change it</button></p>' +
         '<input class="wd-in" id="wd-no" type="number" min="1" max="999" hidden aria-label="Number"></div>' +
       '<div class="wd-f" id="wd-ty" hidden><span class="wd-lb">What kind of article?</span><div class="wd-ser" role="radiogroup" aria-label="What kind of article">' +
         '<label><input type="radio" name="ty" value="tutorial" checked>Tutorial</label><label><input type="radio" name="ty" value="trip">Trip report</label><label><input type="radio" name="ty" value="kit">Kit and opinion</label></div>' +
@@ -86,7 +86,7 @@
     $('wd-hd').textContent = T.hd; $('wd-make').lastChild.textContent = T.btn; $('wd-rh').textContent = T.rh; $('wd-pvt').textContent = T.pvt;
     $('wd-t').placeholder = T.tp; $('wd-xh').textContent = T.xh; $('wd-phh').textContent = T.phh; $('wd-gn').textContent = T.gn;
     $('wd-run').querySelectorAll('li').forEach(function (li, i) { li.textContent = T.steps[i]; });
-    $('wd-ty').hidden = !b; $('wd-lf').hidden = b; $('wd-nh').hidden = b; if (b) $('wd-no').hidden = true;
+    $('wd-ty').hidden = !b; $('wd-lf').hidden = b; $('wd-nh').hidden = true; if (b) $('wd-no').hidden = true;
     $('wd-xf').hidden = b; $('wd-pf').hidden = b; $('wb-cf').hidden = !b; $('wb-bf').hidden = !b;
     if (typeof renumber === 'function') renumber();
   }
