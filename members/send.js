@@ -1,7 +1,7 @@
 /* The send page: an ambassador (Steven) writes a Deep Dive or a Slider Sunday, it's built and published as a lesson in Learn (no approval step, Tom 16 Nov 2026).
    He can also choose "Blog post": the same page sends an article that's built and published on the public COAP blog (ops/jobs/blog/ROUTINE.md, Tom 21 Nov 2026).
    The Blog option only shows once the back end says it can take one (?action=ping), so an older back end can never file an article as a deep dive.
-   A blog post is written in the section builder (Tom, 2 Dec 2026): title, kind, author, a main photograph, then text, heading and photograph
+   A blog post is written in the section builder (Tom, 2 Dec 2026): title, kind, author, a main photograph, then text, heading and images
    sections in the order they should appear. It is sent to the same back end as marked-up text (see blogPayload), so Code.gs didn't change.
    Lives in a hidden Kajabi lesson (the "Ambassadors" course) whose body is:
      <section class="ch-tut wd-page"><div data-coap-send data-endpoint="APPS SCRIPT URL" data-key="SEND_KEY from the Apps Script" data-author="Steven Wilson"></div></section>
@@ -27,7 +27,7 @@
 
   root.innerHTML =
     '<div class="wd"><div class="wd-top"><h2 class="caps" style="font-size:clamp(44px,6vw,76px);line-height:.9;font-style:italic;font-weight:900;transform:skewX(-8deg);transform-origin:left bottom">Write a <em id="wd-hd" style="font:inherit;color:var(--gold-d)">deep dive</em></h2>' +
-    '<div class="wd-me"><span class="wd-av" aria-hidden="true">' + he(INI) + '</span><span><b>' + he(AUTHOR) + '</b><i class="tier amb">Ambassador</i></span></div></div>' +
+    '</div>' +
     '<div class="wd-cols"><div style="display:grid;gap:18px">' +
     '<form class="wd-form" id="wd-form" onsubmit="return false">' +
       '<div class="wd-f"><span class="wd-lb">Which one?</span><div class="wd-ser" role="radiogroup" aria-label="Which series">' +
@@ -40,12 +40,12 @@
         '<label><input type="radio" name="ty" value="tutorial" checked>Tutorial</label><label><input type="radio" name="ty" value="trip">Trip report</label><label><input type="radio" name="ty" value="kit">Kit and opinion</label></div>' +
         '<p class="wd-help">Blog posts are public: anyone can read them, and they show up in Google.</p></div>' +
       '<div class="wd-f"><label for="wd-t">Title</label><input class="wd-in" id="wd-t" autocomplete="off" placeholder="For example: Point Color and range masks"></div>' +
-      '<div class="wd-f" id="wb-auf" hidden><label for="wb-au">Author <small>The name shown on the article</small></label><input class="wd-in" id="wb-au" autocomplete="name" placeholder="Your name"></div>' +
+      '<div class="wd-f" id="wb-auf"><label for="wb-au">Author <small>Your name, as it should be shown</small></label><input class="wd-in" id="wb-au" autocomplete="name" placeholder="Your name"></div>' +
       '<div class="wd-f" id="wb-cf" hidden><span class="wd-lb">Main photograph <small>It sits at the top of the article</small></span><div class="wb-cover" id="wb-cv"></div>' +
         '<label class="wd-drop" id="wb-cd"><input type="file" accept="image/*" id="wb-cfile"><span>Drop the main photograph here, or click to choose it</span></label></div>' +
       '<div class="wd-f" id="wb-bf" hidden><span class="wd-lb">Your article <small>Build it one section at a time</small></span><ol class="wb-list" id="wb-list"></ol>' +
-        '<div class="wb-add"><span>Add a section:</span><button type="button" class="btn sm" data-add="text">Text</button><button type="button" class="btn sm" data-add="head">Heading</button><button type="button" class="btn sm" data-add="img">Photograph</button></div>' +
-        '<p class="wd-help">The sections appear in the article in this order. Put a photograph section where you want that photo to sit, so there\'s no need to write "Image 1" in the text. Only send photographs you took yourself.</p>' +
+        '<div class="wb-add"><span>Add a section:</span><button type="button" class="btn sm" data-add="text">Text</button><button type="button" class="btn sm" data-add="head">Heading</button><button type="button" class="btn sm" data-add="img">Images</button></div>' +
+        '<p class="wd-help">The sections appear in the article in this order. Put an images section where you want those images to sit, so there\'s no need to write "Image 1" in the text. One image sits full width; two or more sit side by side. Only send photographs you took yourself.</p>' +
         '<p class="wd-saved" id="wb-saved" aria-live="polite"></p></div>' +
       '<div class="wd-f" id="wd-xf"><label for="wd-x">Your post <small>Write it the way you always do</small></label><textarea class="wd-ta" id="wd-x" spellcheck="true" placeholder="Paste or write your post here."></textarea>' +
         '<p class="wd-help" id="wd-xh">Put each heading on its own line. Write "Refer to Image 3" where a photo goes, and the photo will sit right there in the lesson.</p><p class="wd-saved" id="wd-saved" aria-live="polite"></p></div>' +
@@ -87,7 +87,7 @@
     $('wd-t').placeholder = T.tp; $('wd-xh').textContent = T.xh; $('wd-phh').textContent = T.phh; $('wd-gn').textContent = T.gn;
     $('wd-run').querySelectorAll('li').forEach(function (li, i) { li.textContent = T.steps[i]; });
     $('wd-ty').hidden = !b; $('wd-lf').hidden = b; $('wd-nh').hidden = b; if (b) $('wd-no').hidden = true;
-    $('wd-xf').hidden = b; $('wd-pf').hidden = b; $('wb-auf').hidden = !b; $('wb-cf').hidden = !b; $('wb-bf').hidden = !b;
+    $('wd-xf').hidden = b; $('wd-pf').hidden = b; $('wb-cf').hidden = !b; $('wb-bf').hidden = !b;
     if (typeof renumber === 'function') renumber();
   }
   /* the Blog option appears only when the back end can take a blog post */
@@ -225,21 +225,31 @@
   /* ---- the blog section builder ----
      Sections are kept in the page (li.wb-b); text is saved on this computer as it's typed, photographs are not (too big to keep). */
   var wl = $('wb-list'), cover = '', WBD = 'coap-wb-draft', wbt;
-  var KLBL = { text: 'Text', head: 'Heading', img: 'Photograph' };
-  $('wb-au').value = AUTHOR;
+  var KLBL = { text: 'Text', head: 'Heading', img: 'Images' };
+  var WHO = 'coap-wd-author'; $('wb-au').value = store.get(WHO) || '';
+  $('wb-au').addEventListener('change', function () { store.set(WHO, $('wb-au').value.trim()); });
   function blk(kind, val, cap) {
     var li = d.createElement('li'); li.className = 'wb-b'; li.setAttribute('data-k', kind);
     var bar = '<div class="wb-bar"><b>' + KLBL[kind] + '</b><button type="button" data-mv="-1" aria-label="Move this section up">&uarr;</button><button type="button" data-mv="1" aria-label="Move this section down">&darr;</button><button type="button" data-rm aria-label="Remove this section">&times;</button></div>';
     if (kind === 'head') li.innerHTML = bar + '<input class="wd-in" placeholder="A heading for the next part" aria-label="Heading">';
     else if (kind === 'text') li.innerHTML = bar + '<textarea class="wd-ta wb-ta" spellcheck="true" placeholder="Write or paste this part of the article." aria-label="Text"></textarea>';
-    else li.innerHTML = bar + '<div class="wb-img"><label class="wd-drop"><input type="file" accept="image/*"><span>Drop one photograph here, or click to choose it</span></label></div><input class="wd-in" placeholder="Caption (optional): what the photograph shows" aria-label="Caption">';
+    else li.innerHTML = bar + '<ul class="wd-ph wb-ph"></ul><label class="wd-drop"><input type="file" accept="image/*" multiple><span>Drop images here, or click to choose them</span><small>Add one, or several to sit side by side.</small></label><input class="wd-in" placeholder="Caption (optional): what the images show" aria-label="Caption">';
     var f = li.querySelector('input.wd-in, textarea'); if (kind === 'img') f = li.querySelector('input.wd-in');
     if (kind === 'img') { if (cap) f.value = cap; } else if (val) f.value = val;
     wl.appendChild(li); return li;
   }
-  function setShot(li, url) {
-    li.setAttribute('data-src', url);
-    li.querySelector('.wb-img').innerHTML = '<img alt="" src="' + url + '"><button type="button" class="tlink" data-swap style="background:none;border:0;padding:0;font:inherit;cursor:pointer;justify-self:start">Choose a different photograph</button>';
+  /* an images section holds one or more images, in the order they were added */
+  function addShots(li, files) {
+    var list = Array.prototype.filter.call(files, function (f) { return /^image\//.test(f.type); });
+    list.sort(function (a, b) { return a.name.localeCompare(b.name, undefined, { numeric: true }); });
+    return Promise.all(list.map(shrink)).then(function (urls) {
+      var ul = li.querySelector('.wb-ph');
+      urls.forEach(function (u) {
+        var t = d.createElement('li'); t.setAttribute('data-src', u);
+        t.innerHTML = '<img alt="" src="' + u + '"><button type="button" class="x" aria-label="Remove this image">&times;</button>';
+        ul.appendChild(t);
+      });
+    }).catch(function (er) { $('wd-err').textContent = 'Couldn\'t read ' + er.message + '. Try saving it as a JPEG.'; });
   }
   function wbKeep() {
     clearTimeout(wbt);
@@ -251,27 +261,26 @@
     }, 500);
   }
   var wsv = store.get(WBD);
-  if (wsv && wsv.b && wsv.b.length) { if (wsv.au) $('wb-au').value = wsv.au; wsv.b.forEach(function (z) { blk(z.k, z.v, z.c); }); } else blk('text');
+  if (wsv && wsv.b && wsv.b.length) { wsv.b.forEach(function (z) { blk(z.k, z.v, z.c); }); } else blk('text');
   $('wb-bf').addEventListener('click', function (e) {
     var a = e.target.closest('[data-add]'); if (a) { var n = blk(a.getAttribute('data-add')); var f = n.querySelector('textarea, input.wd-in'); if (f && n.getAttribute('data-k') !== 'img') f.focus(); wbKeep(); return; }
     var li = e.target.closest('.wb-b'); if (!li) return;
     var mv = e.target.closest('[data-mv]');
     if (mv) { var up = mv.getAttribute('data-mv') === '-1', o = up ? li.previousElementSibling : li.nextElementSibling; if (o) wl.insertBefore(up ? li : o, up ? o : li); wbKeep(); return; }
     if (e.target.closest('[data-rm]')) { li.remove(); wbKeep(); return; }
-    if (e.target.closest('[data-swap]')) { li.removeAttribute('data-src'); li.querySelector('.wb-img').innerHTML = '<label class="wd-drop"><input type="file" accept="image/*"><span>Drop one photograph here, or click to choose it</span></label>'; }
+    var rx = e.target.closest('.wb-ph .x'); if (rx) rx.closest('li').remove();
   });
   $('wb-bf').addEventListener('input', wbKeep); $('wb-au').addEventListener('input', wbKeep);
   $('wb-bf').addEventListener('change', function (e) {
     var inp = e.target; if (inp.type !== 'file' || !inp.files[0]) return;
-    var li = inp.closest('.wb-b');
-    shrink(inp.files[0]).then(function (u) { setShot(li, u); }).catch(function (er) { $('wd-err').textContent = 'Couldn\'t read ' + er.message + '. Try saving it as a JPEG.'; });
+    addShots(inp.closest('.wb-b'), inp.files); inp.value = '';
   });
   /* a photograph dropped on a photograph section, or on the main photograph box */
   $('wd-form').addEventListener('dragover', function (e) { if (e.target.closest('.wb-b[data-k=img] .wd-drop, #wb-cd')) e.preventDefault(); });
   $('wd-form').addEventListener('drop', function (e) {
     var z = e.target.closest('.wb-b[data-k=img] .wd-drop, #wb-cd'); if (!z || !e.dataTransfer || !e.dataTransfer.files[0]) return;
     e.preventDefault();
-    shrink(e.dataTransfer.files[0]).then(function (u) { if (z.id === 'wb-cd') setCover(u); else setShot(z.closest('.wb-b'), u); }).catch(function () {});
+    if (z.id === 'wb-cd') shrink(e.dataTransfer.files[0]).then(setCover).catch(function () {}); else addShots(z.closest('.wb-b'), e.dataTransfer.files);
   });
   function setCover(u) {
     cover = u || '';
@@ -287,9 +296,10 @@
     [].forEach.call(wl.children, function (li) {
       var k = li.getAttribute('data-k');
       if (k === 'img') {
-        var src = li.getAttribute('data-src'); if (!src) { empty++; return; }
-        photos.push(src); var c = li.querySelector('input.wd-in').value.trim();
-        lines.push('[[PHOTO ' + photos.length + ']]' + (c ? ' caption: ' + c : ''));
+        var th = li.querySelectorAll('.wb-ph li'); if (!th.length) { empty++; return; }
+        var nums = [].map.call(th, function (t) { photos.push(t.getAttribute('data-src')); return photos.length; });
+        var c = li.querySelector('input.wd-in').value.trim();
+        lines.push((nums.length > 1 ? '[[PHOTOS ' + nums.join(', ') + ']]' : '[[PHOTO ' + nums[0] + ']]') + (c ? ' caption: ' + c : ''));
       } else {
         var v = li.querySelector('input.wd-in, textarea').value.trim(); if (!v) return;
         if (k === 'head') lines.push('[[HEADING]] ' + v.replace(/\s+/g, ' ')); else { lines.push('[[TEXT]]\n' + v); len += v.length; }
@@ -353,11 +363,12 @@
     var err = $('wd-err'); err.textContent = '';
     if (!t.value.trim()) { err.textContent = 'Give it a title first.'; t.focus(); return; }
     var blog = isBlog(), bp = null;
+    if (!$('wb-au').value.trim()) { err.textContent = 'Add your name under Author.'; $('wb-au').focus(); return; }
+    store.set(WHO, $('wb-au').value.trim());
     if (blog) {
-      if (!$('wb-au').value.trim()) { err.textContent = 'Add the author\'s name.'; $('wb-au').focus(); return; }
       if (!cover) { err.textContent = 'Add the main photograph for the top of the article.'; return; }
       bp = blogPayload();
-      if (bp.empty) { err.textContent = 'One of your photograph sections has no photograph in it. Add one, or remove that section.'; return; }
+      if (bp.empty) { err.textContent = 'One of your images sections is empty. Add an image, or remove that section.'; return; }
       if (bp.len < 80) { err.textContent = 'Your article looks very short. Add some text sections.'; return; }
     } else {
       if (x.value.trim().length < 80) { err.textContent = 'Your post looks very short. Paste the whole thing in.'; x.focus(); return; }
@@ -367,7 +378,7 @@
     run.classList.add('on'); $('wd-form').hidden = true; stepTo(0);
     post(blog ? { action: 'send', kind: 'blog', key: KEY, type: d.querySelector('input[name=ty]:checked').value, title: t.value.trim(), text: bp.text, author: $('wb-au').value.trim(), photos: bp.photos }
               : { action: 'send', key: KEY, series: d.querySelector('input[name=ser]:checked').value, no: +$('wd-no').value, title: t.value.trim(), text: x.value,
-           author: AUTHOR, lessons: picked.map(function (it) { return { t: it.t, w: it.w, u: it.u }; }), photos: shots })
+           author: $('wb-au').value.trim(), lessons: picked.map(function (it) { return { t: it.t, w: it.w, u: it.u }; }), photos: shots })
       .then(function (r) {
         b.disabled = false; b.lastChild.textContent = LBL;
         if (!r.ok) throw new Error(r.error || 'not sent');
