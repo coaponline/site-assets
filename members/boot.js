@@ -784,6 +784,8 @@
       return Promise.resolve();
     }
     var o = outline();
+    /* the open course's own lessons, for the search (site.js): a lesson added today is found before the index file is refreshed */
+    try { window.COAP_OUTLINE = o.posts.map(function (p) { return { k: 'Lesson', t: p.title, u: p.href, w: (p.cat ? p.cat.title : '') + (p.sub ? ', ' + p.sub.title : '') }; }); } catch (e) {}
     if (kind !== 'library' && kind !== 'login' && !o.cats.length && !o.posts.length) throw new Error('not a layout this script knows (no course outline)');   /* another Kajabi product theme: leave Kajabi's page as it is */
     var pt = $('.product-title h1');
     var prodTitle = txt(pt) || 'Lessons';
@@ -936,7 +938,7 @@
   }
   function start() {
     css.then(function () {
-      return build().then(function () { kajabiStyles(false); }).then(function () { return addJS(CDN + 'site.js?v=' + VER); })
+      return build().then(function () { kajabiStyles(false); }).then(function () { addJS(CDN + 'members/coap-index.js?v=' + VER); return addJS(CDN + 'site.js?v=' + VER); })
         /* the ambassadors' send page (a hidden lesson): the lesson index, then the page itself */
         .then(function () { return d.querySelector('[data-coap-send]') ? addJS(CDN + 'members/coap-index.js?v=' + VER).then(function () { return addJS(CDN + 'members/send.js?v=' + VER); }) : null; })
         .then(function () { requestAnimationFrame(uncloak); speculate(); });

@@ -1436,3 +1436,4 @@ html[data-area="member"] .hdr{box-shadow:none}
 .tabs .tback i{width:auto;height:auto;background:none;display:inline-grid}
 .tabs .tback svg{width:20px;height:20px;color:var(--gold-soft)}
 .tabs .tback:active{transform:scale(.97)}
+.qf-none .tlink{white-space:nowrap;width:max-content}

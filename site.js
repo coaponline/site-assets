@@ -194,7 +194,7 @@
 
   var body, area, page, base;
   function link(href) {
-    if (/^(https?:|#|mailto:)/.test(href)) return href;
+    if (/^(https?:|#|mailto:|\/)/.test(href)) return href;   /* a real address (an indexed lesson) goes through as it is */
     if (LIVE && CFG.routes) {
       if (CFG.routes[href] != null) return CFG.routes[href];
       var i = href.indexOf('#'), file = i < 0 ? href : href.slice(0, i), hash = i < 0 ? '' : href.slice(i);
@@ -975,9 +975,40 @@
     if (opts[qfAt]) { input.setAttribute('aria-activedescendant', opts[qfAt].id); if (scroll) opts[qfAt].scrollIntoView({ block: 'nearest' }); }
     else input.removeAttribute('aria-activedescendant');
   }
+  /* On the real site a member searches the real library: a short list of places, then every published lesson and blog article
+     (members/coap-index.js, loaded by members/boot.js) and whatever the open course's outline lists (so a lesson added today is found).
+     The hand-written INDEX above describes the mock's sample content, so it is only used in the mock and for logged-out visitors. */
+  var LIVE_M = [
+    { k: 'Page', a: 'm', i: 'home', t: 'The Merge', s: 'The community: posts and talk', h: 'home.html', w: 'home community forum posts feed members chat discussion' },
+    { k: 'Page', a: 'm', i: 'star', t: 'Inspire', s: 'The best shots members have put up', h: 'inspire.html', w: 'shots photos gallery inspiration' },
+    { k: 'Page', a: 'm', i: 'camera', t: 'Missions', s: 'The monthly challenge and High Roller', h: 'shots.html', w: 'shots photos upload add enter challenge high roller competition mission' },
+    { k: 'Page', a: 'm', i: 'calendar', t: 'Events', s: 'Live sessions and their Zoom links', h: 'learn.html#live', w: 'zoom workshop evening session live dates calendar' },
+    { k: 'Page', a: 'm', i: 'play', t: 'Learn', s: 'Every lesson, tutorial and replay', h: 'learn.html', w: 'lessons videos tutorials courses library watch' },
+    { k: 'Lessons', a: 'm', i: 'camera', t: 'Shoot it', s: 'Shoot Like An Ace', h: 'learn.html#shoot', w: 'shelf shooting camera exposure manual' },
+    { k: 'Lessons', a: 'm', i: 'pen', t: 'Edit it', s: 'The Lightroom and Photoshop masterclasses', h: 'learn.html#edit', w: 'shelf editing processing raw lightroom photoshop' },
+    { k: 'Lessons', a: 'm', i: 'print', t: 'Show it', s: 'The Portfolio Series and writing', h: 'learn.html#show', w: 'shelf portfolio writing captions' },
+    { k: 'Lessons', a: 'm', i: 'video', t: 'Replays', s: 'Every live workshop', h: 'learn.html#replays', w: 'recording missed watch again replay workshop merge meet' },
+    { k: 'Lessons', a: 'm', i: 'book', t: 'Tutorials', s: 'Weekly aviation insight, a new one every Tuesday', h: 'learn.html#tutorials', w: 'tutorial weekly insight' },
+    { k: 'Lessons', a: 'm', i: 'layers', t: 'Deep dives', s: 'Step-by-step edits from Steven Wilson', h: 'learn.html#deep-dives', w: 'steven wilson deep dive slider sunday lightroom photoshop' },
+    { k: 'Lessons', a: 'm', i: 'upload', t: 'Guides', s: 'Light The Burners Blueprint and The Wingman Podcast', h: 'learn.html#guides', w: 'pdf checklist cheatsheet download guide workbook blueprint podcast' },
+    { k: 'Page', a: 'm', i: 'tag', t: 'Gear Discounts', s: 'Member prices at Clifton Cameras', h: 'perks.html', w: 'kit camera lens clifton price perks sony canon nikon' },
+    { k: 'Page', a: 'm', i: 'grid', t: 'Everything you own', s: 'Every course and guide you have', h: 'library.html', w: 'library purchases products courses guides masterclass replays bought' },
+    { k: 'Page', a: 'm', i: 'user', t: 'Account', s: 'Your details and billing', h: 'account.html', w: 'password email card payment profile settings billing' }
+  ];
+  function qfReal(who) {
+    var seen = {}, out = [];
+    (window.COAP_OUTLINE || []).concat(window.COAP_INDEX || []).forEach(function (e) {
+      if (!e || !e.t || !e.u || seen[e.u]) return; seen[e.u] = 1;
+      var art = e.k === 'Article';
+      if (who === 'p' && !art) return;
+      out.push({ k: art ? 'Article' : 'Lesson', a: '', i: art ? 'book' : 'play', t: e.t, s: e.w || (art ? 'Blog' : 'Lesson'), h: e.u, w: e.a || '' });
+    });
+    return out;
+  }
   function qfSearch(q) {
     var who = view === 'out' ? 'p' : 'm';
-    var pool = INDEX.filter(function (e) { return (!e.a || e.a === who) && !held(e.h); });
+    var pool = LIVE && who === 'm' ? LIVE_M.filter(function (e) { return !held(e.h); }).concat(qfReal('m'))
+      : INDEX.filter(function (e) { return (!e.a || e.a === who) && !held(e.h); }).concat(LIVE ? qfReal('p') : []);
     var words = q.toLowerCase().replace(/ō/g, 'o').split(/\s+/).filter(Boolean);
     if (!words.length) return pool.filter(function (e) { return e.k === 'Page' || e.k === 'Live'; }).slice(0, 14);
     var hits = [];
@@ -991,7 +1022,7 @@
       hits.push({ e: e, score: score - n / 1000 });
     });
     hits.sort(function (x, y) { return y.score - x.score; });
-    return hits.slice(0, 10).map(function (x) { return x.e; });
+    return hits.slice(0, 14).map(function (x) { return x.e; });
   }
   function qfRender(q) {
     var list = qf.querySelector('.qf-list'), res = qfSearch(q || ''), h = '', n = 0;
