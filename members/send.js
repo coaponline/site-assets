@@ -129,10 +129,10 @@
         '<span><small>' + (p.series === 'ss' ? 'Slider Sunday #' : 'Deep Dive #') + p.no + '</small><b>' + he(p.card) + '</b><em>' + he(p.date || '') + '. <i class="' + (p.state === 'live' ? 'ok' : 'st') + '">' + (p.state === 'live' ? 'Live' : 'Draft') + '</i></em></span></a>' + edBtn(p, p.series === 'ss' ? 'ss' : 'dd') + '</li>';
     }).join('') : '<li class="none">Posts made here will show in this list.</li>';
   }
-  /* a post can be edited when its images sit in our own storage: the folder is read from its cover image */
+  /* a post can be edited when we hold what was sent (p.src, read through the send script with the key) and its images sit in our own storage */
   function edBtn(p, k) {
     var m = /^(https:\/\/coaponline\.github\.io\/site-assets\/(?:deep-dives|blog)\/[\w-]+\/)\d+\.jpg$/.exec(p.cover || '');
-    return m ? '<button type="button" class="wd-edb" data-dir="' + he(m[1]) + '" data-k="' + k + '" data-no="' + he(p.no || '') + '" data-t="' + he(p.card || '') + '" data-ty="' + he(p.type || '') + '">Edit</button>' : '';
+    return m && p.src ? '<button type="button" class="wd-edb" data-src="' + he(p.src) + '" data-dir="' + he(m[1]) + '" data-k="' + k + '" data-no="' + he(p.no || '') + '" data-t="' + he(p.card || '') + '" data-ty="' + he(p.type || '') + '">Edit</button>' : '';
   }
   get('action=mine').then(function (r) {
     mine = (r && r.posts) || [];
@@ -332,14 +332,13 @@
 
   var run = $('wd-run');
   /* ---- edit a post that's already published ----
-     The job that builds a post also files what was sent (source.json) beside its images in our own storage. Edit reads that back into
-     the builder; publishing again with the same number (or, for a blog post, the same title) updates the same lesson or article. */
+     What was sent stays in the private ops repo. Edit asks the send script for it (with the key) and reads it back into the builder; publishing again with the same number (or, for a blog post, the same title) updates the same lesson or article. */
   function dataUrl(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('image'); return r.blob(); }).then(function (b) { return new Promise(function (ok) { var f = new FileReader(); f.onload = function () { ok(f.result); }; f.readAsDataURL(b); }); }); }
   function endEdit() { EDIT = null; $('wd-ed').hidden = true; setNo(); }
   function startEdit(btn) {
     var dir = btn.getAttribute('data-dir'), k = btn.getAttribute('data-k'), err = $('wd-err'); err.textContent = '';
     btn.disabled = true; btn.textContent = 'Opening…';
-    fetch(dir + 'source.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('nosource'); return r.json(); }).then(function (src) {
+    post({ action: 'source', key: KEY, id: btn.getAttribute('data-src') }).then(function (r) { if (!r || !r.ok || !r.post) throw new Error('nosource'); return r.post; }).then(function (src) {
       var n = src.photos | 0, urls = []; for (var i = 1; i <= n; i++) urls.push(dir + i + '.jpg');
       return Promise.all(urls.map(dataUrl)).then(function (imgs) { return { src: src, imgs: imgs }; });
     }).then(function (o) {
@@ -404,7 +403,7 @@
   }
   function showDraft(s) {
     var dr = $('wd-draft');
-    dr.innerHTML = '<div class="wd-card">' + (s.previewUrl ? '<img src="' + he(s.previewUrl.replace(/preview\.html$/, '1.jpg')) + '" alt="">' : '') + '<div>' +
+    dr.innerHTML = '<div class="wd-card">' + (s.cover || s.previewUrl ? '<img src="' + he(s.cover || s.previewUrl.replace(/preview\.html$/, '1.jpg')) + '" alt="">' : '') + '<div>' +
       '<p class="mtag"><b>' + (s.state === 'live' ? (s.kind === 'blog' ? 'Live on the blog' : 'Live in Learn') : (s.state === 'held' ? 'With Tom to check' : 'Draft ready')) + '</b><span>' + (s.kind === 'blog' ? 'Blog' : '#' + he(s.no)) + '</span></p><h3 class="caps">' + he(s.card || s.title) + '</h3><ul class="wd-chk">' +
       (s.steps ? '<li>' + s.steps.length + ' steps, from your headings: ' + he(s.steps.join(', ')) + '</li>' : '') +
       (s.photos ? '<li>' + s.photos + ' photos placed</li>' : '') +
@@ -417,7 +416,9 @@
       '<div class="wd-go" id="wd-ok"><button class="btn" type="button" id="wd-send"><i data-icon="check"></i>Looks right, send it to Tom and Rich</button><p>They get an email and publish it.</p></div>';
     dr.classList.add('on'); icons(dr);
     if (s.state === 'live' || s.state === 'held') $('wd-ok').hidden = true;   /* published already: nothing to approve */
-    $('wd-open').onclick = function () { $('wd-if').src = s.previewUrl; $('wd-pv').classList.add('on'); };
+    var see = s.previewUrl || '', live = s.url || (s.lessonId ? '/products/learning-resources/categories/2161117943/posts/' + s.lessonId : '');
+    if (!see && !live) $('wd-open').hidden = true;
+    $('wd-open').onclick = function () { if (see) { $('wd-if').src = see; $('wd-pv').classList.add('on'); } else window.open(live, '_blank'); };
     $('wd-edit').onclick = function () { $('wd-chg').hidden = false; $('wd-ok').hidden = true; $('wd-nt').focus(); };
     $('wd-fix').onclick = function () { dr.classList.remove('on'); $('wd-form').hidden = false; store.set(LAST, null); };
     if ($('wd-copy')) $('wd-copy').onclick = function (e) { try { navigator.clipboard.writeText(s.kolab); e.target.textContent = 'Copied'; } catch (er) {} };
