@@ -21,6 +21,7 @@
   else if (P === '/login') kind = 'login';
   else if (P === '/blog') kind = 'blog';
   else if (/^\/blog\/[^/]+$/.test(P)) kind = 'post';
+  else if (P === '/privacy-terms') kind = 'legal';
   if (!kind) { uncloak(); return; }
   var LR = prod === 'learning-resources';          /* the Lessons course: its modules are grouped under the mock's shelves */
 
@@ -800,6 +801,23 @@
       d.title = 'Write a deep dive | COAP Online';
       return Promise.resolve();
     }
+    /* Privacy and terms: Kajabi's page holds the words (a text block, class coap-legal). They're moved into the mock's layout unchanged. */
+    if (kind === 'legal') {
+      var src = $('.coap-legal'); if (!src) return Promise.reject(new Error('no legal text'));
+      var body = src.cloneNode(true), h = $('h1', body), intro = h && h.nextElementSibling;
+      if (intro && intro.tagName === 'P') intro.remove(); if (h) h.remove();
+      var lm = d.createElement('main'); lm.id = 'coap-main';
+      lm.innerHTML = '<section class="lg-top"><div class="wrap narrow"><span class="eyebrow">COAP Online</span><h1 class="caps h-xl">Privacy and terms</h1>' +
+        '<p>Two documents in plain English: the terms you agree to when you use COAP Online, and how we look after your personal data.</p>' +
+        '<div class="lg-jump"><a class="btn dark sm" href="#terms">Terms</a><a class="btn dark sm" href="#privacy">Privacy notice</a></div></div></section>' +
+        '<section class="lg"><div class="wrap narrow">' + body.innerHTML + '</div></section>';
+      [].forEach.call(d.body.children, function (c) { c.setAttribute('data-kjb-hide', ''); });
+      d.body.appendChild(lm);
+      d.body.setAttribute('data-area', 'public'); d.body.setAttribute('data-page', 'about'); d.body.setAttribute('data-nosubnav', '');
+      d.body.classList.add('coap-nl-on');
+      d.title = 'Privacy and terms | COAP Online';
+      return Promise.resolve();
+    }
     if (kind === 'blog' || kind === 'post') {
       var bm = d.createElement('main'); bm.id = 'coap-main';
       bm.innerHTML = kind === 'blog' ? blogPage() : postPage();
@@ -941,12 +959,12 @@
       'live.html': '/products/learning-resources', 'course.html': '/products/learning-resources', 'lesson.html': '/products/learning-resources'
     }
   };
-  if (kind === 'login' || kind === 'blog' || kind === 'post') { for (var k in PUBLIC) window.COAP_SITE.routes[k] = PUBLIC[k]; if (kind !== 'login') window.COAP_SITE.member = false; }
+  if (kind === 'login' || kind === 'blog' || kind === 'post' || kind === 'legal') { for (var k in PUBLIC) window.COAP_SITE.routes[k] = PUBLIC[k]; if (kind !== 'login') window.COAP_SITE.member = false; }
 
   var css = Promise.all([
     addCSS('https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800;900&family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap'),
     addCSS(CDN + 'site.css?v=' + VER), addCSS(CDN + 'members/el.css?v=' + VER),
-    addCSS(CDN + 'members/' + ({ course: 'learn', module: 'course', lesson: 'lesson', library: 'library', login: 'login', blog: 'blog', post: 'blog' })[kind] + '.css?v=' + VER), addCSS(CDN + 'members/members.css?v=' + VER)
+    addCSS(CDN + 'members/' + ({ course: 'learn', module: 'course', lesson: 'lesson', library: 'library', login: 'login', blog: 'blog', post: 'blog', legal: 'legal' })[kind] + '.css?v=' + VER), addCSS(CDN + 'members/members.css?v=' + VER)
   ].concat(kind === 'lesson' ? [addCSS(CDN + 'members/tutorial.css?v=' + VER), addCSS(CDN + 'members/deepdive.css?v=' + VER)] : []));
   /* The switch sits at the bottom of Kajabi's page, so a fresh page paints the old design for a moment before this script runs
      (the theme's head is closed to us: Kajabi's code editor is a paid extra). Where the browser can, the next member page is
