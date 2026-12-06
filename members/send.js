@@ -429,6 +429,26 @@
   /* ---- the outline (left), the checklist, and what's left to do beside the publish button ----
      All three are redrawn from the form whenever it changes. */
   function words(v) { v = v.trim(); return v ? v.split(/\s+/).length : 0; }
+  /* A text box grows with its words. Its height is measured on a hidden copy of the box, never by collapsing the box itself:
+     collapsing it shortened the page for a moment, so the page jumped after every key press and the words under the cursor moved (Steven, Dec 2026). */
+  var sizer = null;
+  function fit(ta) {
+    var w = ta.clientWidth; if (!w) return;   /* not on show yet */
+    if (ta._fv === ta.value && ta._fw === w) return;
+    if (!sizer) {
+      sizer = d.createElement('textarea'); sizer.className = 'wd-ta wb-ta'; sizer.tabIndex = -1; sizer.readOnly = true; sizer.setAttribute('aria-hidden', 'true');
+      sizer.style.cssText = 'position:fixed;left:-9999px;top:0;height:0;min-height:0;visibility:hidden;pointer-events:none';
+      root.appendChild(sizer);   /* outside the form, so the form's observer doesn't see it */
+    }
+    sizer.style.width = getComputedStyle(ta).width; sizer.value = ta.value;
+    var h = Math.max(120, sizer.scrollHeight + 2) + 'px';
+    if (ta.style.height !== h) ta.style.height = h;
+    ta._fv = ta.value; ta._fw = w;
+  }
+  /* the stylesheet or the fonts arriving changes how the words wrap, so measure again */
+  function refit() { if (wl) [].forEach.call(wl.querySelectorAll('textarea'), function (ta) { ta._fv = null; }); soon(); }
+  link.addEventListener('load', refit);
+  if (d.fonts && d.fonts.ready) d.fonts.ready.then(refit);
   function refresh() {
     if (!wl || !$('wd-ol')) return;
     function put(el, v) { if (el && el.textContent !== v) el.textContent = v; }
@@ -441,7 +461,7 @@
       if (k === 'head') { var hv = li.querySelector('input.wd-in').value.trim(); h += row(li.id, 'k-head' + (hv ? '' : ' no'), hv || 'Heading with no words yet', ''); }
       else if (k === 'text') {
         var ta = li.querySelector('textarea'), v = ta.value, w = words(v); total += w;
-        ta.style.height = 'auto'; ta.style.height = Math.max(120, ta.scrollHeight + 2) + 'px';
+        fit(ta);
         put(wc, w ? w + (w === 1 ? ' word' : ' words') : '');
         h += row(li.id, 'k-text' + (w ? '' : ' no'), w ? v.trim().split(/\s+/).slice(0, 7).join(' ') + (w > 7 ? '…' : '') : 'Empty text section', w ? w + (w === 1 ? ' word' : ' words') : '');
       } else {
