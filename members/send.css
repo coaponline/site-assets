@@ -116,7 +116,7 @@
 
 .wd-err{margin:0;padding:12px 16px;border-radius:14px;background:#fdecea;color:#8a1c12;font-weight:700;font-size:16px}
 .wd-err:empty{display:none}
-.wd-note{width:100%;min-height:110px;border:0;border-radius:14px;background:var(--paper);font:inherit;font-size:16.5px;padding:12px 14px}
+.wd-note{width:100%;min-height:170px;resize:vertical;border:0;border-radius:14px;background:var(--paper);font:inherit;font-size:16.5px;padding:12px 14px}
 .wd-mine .st{font-style:normal;font-weight:700;color:var(--gold-d)}
 .wd-mine .none{color:var(--soft);font-size:15.5px;padding:6px}
 .btn[disabled]{opacity:.55;cursor:wait}

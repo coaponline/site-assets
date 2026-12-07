@@ -478,6 +478,9 @@ html.js [data-reveal].in{opacity:1;transform:none}
 .night .num{-webkit-text-stroke-color:rgba(255,255,255,.2)}
 [id]{scroll-margin-top:calc(var(--hdr-h) + 70px)}
 html.embed [id]{scroll-margin-top:70px}
+/* not on the boxes people type in: Chrome applies an element's scroll margin to the text inside it too, so dragging to select in a
+   text box that scrolls kept pulling it back to its first line (Steven's feedback box, Dec 2026) */
+:is(textarea,[contenteditable])[id]{scroll-margin-top:0!important}
 
 /* ---------- 19. cinematic sections ---------- */
 /* hero: every hero photograph drifts in, as on the Academy page */
