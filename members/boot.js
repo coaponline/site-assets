@@ -526,10 +526,44 @@
     });
   }
 
-  /* ---------- login: login.html, with Kajabi's own sign-in form moved in ---------- */
+  /* ---------- login: login.html, with Kajabi's own sign-in form moved in ----------
+     The photograph behind the form is a member's shot from Inspire (Kolab mission 345, open to see), a different one each visit.
+     [Kolab post number, photographer, what it shows]. Files: assets/inspire/<post>.jpg (1920 wide) and <post>-m.jpg (1080 wide).
+     One shot per member, and only shots whose owner lets them be featured (mayFeature in Kolab's feed).
+     To add or drop a shot, change this list and the folder together. */
+  var LOGIN_SHOTS = [
+    [40770, 'David Townsend', 'An Antonov An-124 head-on, climbing off the runway'],
+    [40703, 'Bob Everett', 'A Coastguard AW189 helicopter on the apron at night'],
+    [40679, 'Richard Bryant', 'A B-52 taxiing in with its brake chute out'],
+    [40014, 'Alexandre Fabbrini', 'A silver T-33 touching down, the trees behind it blurred by the pan'],
+    [39631, 'William Ellison', 'An F-35 climbing at first light with its afterburner lit'],
+    [39582, 'Jason Cross', 'A Typhoon diving over the Welsh coast, shot from another aircraft'],
+    [39462, 'Dougie Monk', 'A jet in front of a low red sun'],
+    [39495, 'Mark Sutherland', 'Four warbirds in formation under heavy cloud'],
+    [39144, 'Niall Grant', 'A Puma helicopter head-on, firing flares'],
+    [36730, 'Dave Griffiths', 'A Typhoon in D-Day stripes climbing with its afterburners lit'],
+    [39130, 'Paul Keogh', 'A Wildcat on the grass at night'],
+    [38564, 'Ron Malec', 'Warbirds in formation over a lake at golden hour, shot from the lead aircraft'],
+    [40005, 'Alasdair Fraser', 'A freighter on approach, small against shafts of golden light'],
+    [39171, 'Matt Birch', 'A business jet climbing away in front of snow-covered mountains'],
+    [39388, 'Alan Bland', 'A B-17 on the runway, in black and white'],
+    [39690, 'Stephen Lefley', 'A Typhoon on its take-off run with the afterburners lit'],
+    [37128, 'Dave Lockwood', 'A 747 freighter about to touch down'],
+    [36794, 'Keiran Wilkinson', 'A DHL freighter on a wet apron under floodlights'],
+    [39783, 'Joseph Evans', 'A MiG-17 showing its topside against a blue sky'],
+    [38203, 'Andy S', 'An A400M in a steep bank, seen from above']
+  ];
+  function loginShot() {
+    var last = '', i;
+    try { last = localStorage.getItem('coap-login-shot') || ''; } catch (e) {}
+    do { i = Math.floor(Math.random() * LOGIN_SHOTS.length); } while (LOGIN_SHOTS.length > 1 && String(LOGIN_SHOTS[i][0]) === last);   /* never the same one twice running */
+    try { localStorage.setItem('coap-login-shot', LOGIN_SHOTS[i][0]); } catch (e) {}
+    return LOGIN_SHOTS[i];
+  }
   function loginPage() {
-    return '<section class="lg-stage"><img src="' + CDN + 'assets/kolab/k-21.webp" alt="F-16s taxiing towards the camera on a wet runway, their landing lights reflected in the water">' +
-      '<a class="credit" href="https://kolab.social/post/31079" target="_blank" rel="noopener">Philip L Jackson, on K&#333;lab</a>' +
+    var s = loginShot(), src = CDN + 'assets/inspire/' + s[0];
+    return '<section class="lg-stage"><img src="' + src + '.jpg" srcset="' + src + '-m.jpg 1080w, ' + src + '.jpg 1920w" sizes="100vw" alt="' + esc(s[2]) + '">' +
+      '<a class="credit" href="https://kolab.social/post/' + s[0] + '" target="_blank" rel="noopener">' + esc(s[1]) + ', from Inspire</a>' +
       '<div class="wrap lg-grid"><div class="lg-form"><h1 class="caps h-lg">Log in</h1><div data-kjb-slot="flash"></div><div data-kjb-slot="form"></div></div>' +
       '</div></section>';
   }
