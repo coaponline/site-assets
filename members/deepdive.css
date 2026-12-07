@@ -53,11 +53,17 @@
 .dd-adj div{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:baseline;background:var(--white);border-radius:12px;padding:10px 14px}
 .dd-adj dt{font-family:var(--cond);font-weight:800;text-transform:uppercase;font-size:20px;color:var(--ink)}
 .dd-adj dd{margin:0;font-size:16.5px}
-.dd-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
-.dd-keys div{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;background:var(--white);border-radius:14px;padding:10px 12px;box-shadow:var(--sh-s)}
-.dd-keys kbd{display:inline-flex;gap:4px}
-.dd-keys kbd b{min-width:34px;height:34px;padding:0 8px;display:inline-grid;place-items:center;border-radius:8px;background:var(--paper);box-shadow:inset 0 -3px 0 rgba(17,20,27,.14);font:800 15px/1 var(--body);color:var(--ink)}
-.dd-keys span{font-size:15.5px;line-height:1.35;font-weight:600}
+/* the shortcuts: one row each, the keys in a column of their own (as wide as the longest set of keys) and what they do beside them.
+   They were small cards with the keys and the words side by side, which squeezed the words to one a line when a row had long keys (Dec 2026). */
+.dd-keys{display:grid;grid-template-columns:fit-content(44%) minmax(0,1fr);gap:6px 0}
+.dd-keys div{grid-column:1/-1;display:grid;grid-template-columns:subgrid;column-gap:18px;align-items:center;background:var(--white);border-radius:14px;padding:12px 16px 12px 12px;box-shadow:var(--sh-s)}
+@supports not (grid-template-columns:subgrid){.dd-keys div{grid-template-columns:minmax(0,200px) minmax(0,1fr)}}
+.dd-keys kbd{display:flex;flex-wrap:wrap;align-items:center;gap:5px;font:inherit}
+.dd-keys kbd b{min-width:36px;height:36px;padding:0 10px;display:inline-grid;place-items:center;border-radius:8px;background:var(--paper);box-shadow:inset 0 -3px 0 rgba(17,20,27,.14);font:800 15px/1 var(--body);color:var(--ink);white-space:nowrap}
+.dd-keys kbd i{font:700 normal 14px/1 var(--body);color:var(--soft);padding:0 2px}
+.dd-keys span{font-size:16.5px;line-height:1.45;font-weight:500;color:var(--text)}
+.tu-n i{display:grid;place-items:center}
+.tu-n i svg{width:26px;height:26px;stroke-width:2.4}
 .dd-lsn{list-style:none;margin:0;padding:0;display:grid;gap:2px}
 .dd-lsn a{display:grid;gap:2px;padding:9px 10px;border-radius:12px;text-decoration:none;color:#fff}
 .dd-lsn a:hover{background:rgba(255,255,255,.06)}
@@ -85,6 +91,10 @@
   .dd .tu-b p,.dd .tu-b li{font-size:17px}
   .dd .tu-intro{font-size:21px}
   .dd-adj div{grid-template-columns:96px 1fr;padding:9px 12px}
+  .dd-keys{grid-template-columns:minmax(0,1fr)}
+  .dd-keys div{row-gap:8px;padding:12px}
+  .dd-keys span{font-size:16px}
+  .dd .tu-n i svg{width:21px;height:21px}
   .dd-ask{padding:18px}
 }
 
