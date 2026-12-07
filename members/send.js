@@ -108,6 +108,12 @@
     $('wb-cl').textContent = b ? 'Main photograph' : 'Finished image'; $('wb-cs').textContent = b ? 'It sits at the top of the article' : 'Your finished edit. It sits at the top of the lesson';
     $('wb-bl').textContent = b ? 'Your article' : 'Your ' + T.hd;
     if (typeof renumber === 'function') renumber();
+    goesAs();
+  }
+  /* say plainly what it's about to be published as: Steven sent Slider Sunday #4 with Deep Dive Sunday still picked and only saw it afterwards (Dec 2026) */
+  function goesAs() {
+    var k = kind(), no = +$('wd-no').value;
+    $('wd-gn').textContent = k === 'blog' || !no ? TXT[k].gn : 'It goes live in Learn as ' + (k === 'ss' ? 'Slider Sunday' : 'Deep Dive Sunday') + ' #' + no + ' as soon as it\'s built, usually within ten minutes. Not right? Change it at the top of the page.';
   }
   /* the Blog option appears only when the back end can take a blog post */
   get('action=ping').then(function (r) {
@@ -123,7 +129,21 @@
     $('wd-ndd').textContent = '#' + next.dd; $('wd-nss').textContent = '#' + next.ss;
     var s = d.querySelector('input[name=ser]:checked').value;
     if (EDIT && EDIT.k === s && EDIT.no) $('wd-no').value = EDIT.no; else if ($('wd-no').hidden && next[s]) $('wd-no').value = next[s];
+    goesAs();
   }
+  $('wd-no').addEventListener('input', goesAs);
+  /* a title that names the series ("Slider Sunday #4 ...") picks that series, and its number, by itself */
+  var TSER = '';
+  function fromTitle() {
+    if (isBlog()) return;
+    var m = /^\s*(?:(slider)\s+sunday|deep\s+dive\s+sunday|deep\s+dive(?=\s*(?:#|no\.?)?\s*\d))\s*(?:#|no\.?)?\s*(\d{1,3})?/i.exec($('wd-t').value);
+    if (!m) { TSER = ''; return; }
+    var s = m[1] ? 'ss' : 'dd', key = s + (m[2] || '');
+    if (key === TSER) return; TSER = key;   /* once for each thing the title says, so the writer can still overrule it */
+    if (kind() !== s) { var r = d.querySelector('input[name=ser][value=' + s + ']'); r.checked = true; r.dispatchEvent(new Event('change')); }
+    if (m[2] && +$('wd-no').value !== +m[2]) { $('wd-no').value = +m[2]; $('wd-no').hidden = false; goesAs(); }
+  }
+  $('wd-t').addEventListener('input', fromTitle);
   d.querySelectorAll('input[name=ser]').forEach(function (r) { r.addEventListener('change', function () { swap(kind()); $('wd-no').hidden = true; setNo(); mode(); }); });
   function loadBlog() { get('action=mine&kind=blog').then(function (r) { blogs = ((r && r.posts) || []).filter(function (p) { return p.kind === 'blog'; }); drawMine(); }).catch(function () {}); }
   $('wd-nch').addEventListener('click', function () { $('wd-no').hidden = false; $('wd-no').focus(); });
@@ -341,6 +361,8 @@
         if (k === 'head') lines.push('[[HEADING]] ' + v.replace(/\s+/g, ' ')); else { lines.push('[[TEXT]]\n' + v); len += v.length; }
       }
     });
+    /* an edit sent under another series or number says which post it was, so the job updates that lesson and doesn't make a second one */
+    if (EDIT && EDIT.k !== 'blog' && !isBlog() && +EDIT.no && (EDIT.k !== kind() || +EDIT.no !== +$('wd-no').value)) lines.splice(1, 0, '[[WAS: ' + EDIT.k + ' ' + (+EDIT.no) + ']]');
     return { text: lines.join('\n\n'), photos: photos, len: len, empty: empty };
   }
 
@@ -352,35 +374,39 @@
   /* ---- each kind (blog post, deep dive, Slider Sunday) keeps its own work ----
      Picking another kind puts what's on the page aside and shows that kind's own work, or a blank form. Picking the first
      kind again brings it back. A dot on the picker marks a kind with work put aside. */
-  var CUR = kind(), STASH = {};
+  function fam(k) { return k === 'blog' ? 'blog' : 'lesson'; }   /* a deep dive and a Slider Sunday are the same piece of work under another name: switching between them keeps what's on the page */
+  var CUR = fam(kind()), STASH = {};
   function hasWork() { return !!(EDIT || t.value.trim() || cover || allText().trim() || wl.querySelector('.wb-ph li')); }
   function showEd() {
     var ed = $('wd-ed'); if (!EDIT) { ed.hidden = true; return; }
     ed.hidden = false;
     ed.innerHTML = '<b>Editing: ' + he(EDIT.title || 'your post') + '</b> Make your changes, then publish. It updates the same ' + (EDIT.k === 'blog' ? 'article, as long as the title stays the same' : 'lesson') + '. <button type="button" class="tlink" id="wd-edx" style="background:none;border:0;padding:0;font:inherit;cursor:pointer">Start a new one instead</button>';
   }
-  function dots() { d.querySelectorAll('input[name=ser]').forEach(function (r) { r.parentNode.classList.toggle('has', !!STASH[r.value]); }); }
+  function dots() { d.querySelectorAll('input[name=ser]').forEach(function (r) { r.parentNode.classList.toggle('has', r.value === 'blog' ? !!STASH.blog : !!STASH.lesson && CUR === 'blog' && r.value === (STASH.lesson.k || 'dd')); }); }
   function swap(k) {
+    k = fam(k);
     if (k === CUR) return;
-    if (hasWork()) { var f = d.createDocumentFragment(); while (wl.firstChild) f.appendChild(wl.firstChild); STASH[CUR] = { t: t.value, c: cover, b: before, e: EDIT, f: f }; } else delete STASH[CUR];
+    if (hasWork()) { var f = d.createDocumentFragment(); while (wl.firstChild) f.appendChild(wl.firstChild); STASH[CUR] = { t: t.value, c: cover, b: before, e: EDIT, f: f, k: LASTK }; } else delete STASH[CUR];
     var z = STASH[k]; delete STASH[k]; CUR = k; wl.innerHTML = '';
     if (z) { t.value = z.t; setCover(z.c); setBefore(z.b); EDIT = z.e; wl.appendChild(z.f); }
     else { t.value = ''; setCover(''); setBefore(''); EDIT = null; blk('text'); }
     showEd(); dots(); $('wd-err').textContent = '';
   }
+  var LASTK = kind();   /* which of deep dive / Slider Sunday was picked last, so work put aside for a blog post comes back under the right one */
+  d.querySelectorAll('input[name=ser]').forEach(function (r) { r.addEventListener('change', function () { if (kind() !== 'blog') LASTK = kind(); }); });
   /* leaving the page with images or an edit on it: the browser asks first (typed words are saved on this computer, images aren't) */
   var SENT = false; $('wd-form').addEventListener('input', function () { SENT = false; });
   window.addEventListener('beforeunload', function (e) { if (!SENT && (EDIT || cover || wl.querySelector('.wb-ph li') || Object.keys(STASH).length)) { e.preventDefault(); e.returnValue = ''; } });
   function startEdit(btn) {
     var dir = btn.getAttribute('data-dir'), k = btn.getAttribute('data-k'), err = $('wd-err'); err.textContent = '';
-    if ((k === CUR ? hasWork() : STASH[k]) && !window.confirm('Open "' + btn.getAttribute('data-t') + '" to edit? It replaces the ' + TXT[k].hd + ' you have open here.')) return;
+    if ((fam(k) === CUR ? hasWork() : STASH[fam(k)]) && !window.confirm('Open "' + btn.getAttribute('data-t') + '" to edit? It replaces the ' + TXT[k].hd + ' you have open here.')) return;
     btn.disabled = true; btn.textContent = 'Opening…';
     post({ action: 'source', key: KEY, id: btn.getAttribute('data-src') }).then(function (r) { if (!r || !r.ok || !r.post) throw new Error('nosource'); return r.post; }).then(function (src) {
       var n = src.photos | 0, urls = []; for (var i = 1; i <= n; i++) urls.push(dir + i + '.jpg');
       return Promise.all(urls.map(dataUrl)).then(function (imgs) { return { src: src, imgs: imgs }; });
     }).then(function (o) {
       var src = o.src, im = function (n) { return o.imgs[n - 1] || ''; }, text = String(src.text || '');
-      d.querySelector('input[name=ser][value=' + k + ']').checked = true; delete STASH[k]; swap(k);
+      d.querySelector('input[name=ser][value=' + k + ']').checked = true; if (k !== 'blog') LASTK = k; delete STASH[fam(k)]; swap(k);
       EDIT = { k: k, no: src.no || btn.getAttribute('data-no') || 0, title: src.title || btn.getAttribute('data-t') };
       if (k === 'blog' && src.type) { var ty = d.querySelector('input[name=ty][value=' + src.type + ']'); if (ty) ty.checked = true; }
       mode(); setNo();
@@ -443,6 +469,11 @@
     sizer.style.width = getComputedStyle(ta).width; sizer.value = ta.value;
     var h = Math.max(120, sizer.scrollHeight + 2) + 'px';
     if (ta.style.height !== h) ta.style.height = h;
+    /* if the hidden copy measured short in this browser, the box itself says by how much: grow it by that. Words must never sit
+       out of sight inside the box, where the browser scrolls them about as you click and select (Steven, Dec 2026). */
+    var over = ta.scrollHeight - ta.clientHeight;
+    if (over > 0) ta.style.height = (ta.offsetHeight + over + 2) + 'px';
+    if (ta.scrollTop) ta.scrollTop = 0;
     ta._fv = ta.value; ta._fw = w;
   }
   /* the stylesheet or the fonts arriving changes how the words wrap, so measure again */
