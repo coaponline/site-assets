@@ -262,7 +262,7 @@
         '<div class="mm-foot">' + (LIVE ? '<a href="/logout">' : '<a href="' + link('index.html') + '" data-set-view="out">') + icon('out') + 'Log out</a></div></div></details></div>';   /* live: Kajabi's own log out */
     } else {
       h += '<nav aria-label="Main">' + PUBLIC_NAV.map(function (it) { return a(it, isCur(it, 'public')); }).join('') + '</nav>';
-      h += '<div class="right">' + findBtn() + '<a class="login" href="' + link('login.html') + '"' + (page === 'login' ? ' aria-current="page"' : '') + '>Log in</a>' +
+      h += '<div class="right">' + findBtn() + '<a class="login" data-login href="' + link('login.html') + '"' + (page === 'login' ? ' aria-current="page"' : '') + '>Log in</a>' +
         '<a class="btn sm hide-s" href="' + link(cta().href) + '">' + cta().label + '</a>' +
         '<details class="only-s"><summary class="burger" aria-label="Menu">' + icon('menu') + '</summary><div class="menu">' +
         PUBLIC_NAV.concat([cta()]).map(function (it) { return a(it, isCur(it, 'public')); }).join('') + '</div></details></div>';
@@ -339,7 +339,7 @@
     return '<div class="wrap"><div class="cols">' +
       '<div class="brand"><img src="' + asset('logo-coap.png') + '" alt="COAP Online" width="143" height="24"><p>The Centre of Aviation Photography. Run by Rich Cooper and Tom Dalton.</p></div>' +
       '<div><h4>Learn</h4><ul>' + L('The Academy', 'academy.html') + L('Free workshop', 'workshop-optin.html') + L('Learning', 'learning.html') + L('Free weekly tutorials', 'blog.html') + '</ul></div>' +
-      '<div><h4>Members</h4><ul>' + L('The Merge', 'community-preview.html') + L('High Roller competition', 'community-preview.html#high-roller') + L('Log in', 'login.html') + '</ul></div>' +
+      '<div><h4>Members</h4><ul>' + L('The Merge', 'community-preview.html') + L('High Roller competition', 'community-preview.html#high-roller') + L('Log in', 'login.html').replace('<a ', '<a data-login ') + '</ul></div>' +
       '<div><h4>COAP</h4><ul>' + L('About', 'about.html') + L('Partners', 'partners.html') + L('Courses and guides', 'map.html#store') + L('Contact', 'about.html#contact') + L('Privacy and terms', 'map.html#terms') + '</ul></div>' +
       '</div>' + base_ + '</div>';
   }
@@ -526,7 +526,7 @@
     if (view === 'out' && area === 'member') { if (embed) view = 'member'; else { location.replace(link('login.html')); return; } }   /* as Kajabi does */
     root.setAttribute('data-view', view);
     root.setAttribute('data-area', area);
-    render(); offer(); fill(); shelves(); subnav(); galleries(); stagger(); reveal(); counts(); wire(); upHash(); window.addEventListener('hashchange', upHash);
+    render(); whoLive(); offer(); fill(); shelves(); subnav(); galleries(); stagger(); reveal(); counts(); wire(); upHash(); window.addEventListener('hashchange', upHash);
 
     d.addEventListener('click', function (e) {
       var ff = e.target.closest ? e.target.closest('[data-focus-form]') : null;
@@ -552,6 +552,36 @@
      FINAL PASS. Everything below is documented in research/s3-final-pass-rules.md
      ===================================================================== */
   function qsa(sel, ctx) { return [].slice.call((ctx || d).querySelectorAll(sel)); }
+
+  /* ---------- live: is this person logged in? ----------
+     Public pages (the blog too) are drawn logged out, so a member reading one saw "Log in" (Tom, 8 Dec 2026).
+     Kajabi answers /library with a redirect to /login when nobody's logged in, so a request that isn't redirected means somebody is.
+     Then "Log in" becomes "Your library", in the header and the footer. The last answer is remembered, so the link is right
+     from the first paint on the next page; every page still asks again, and logging out clears it. */
+  var IN_KEY = 'coap-in';
+  function inSet(on) { try { if (on) localStorage.setItem(IN_KEY, '1'); else localStorage.removeItem(IN_KEY); } catch (e) {} }
+  function inLinks(on) {
+    qsa('a[data-login]').forEach(function (el) {
+      if (on && el.classList.contains('login')) el.innerHTML = '<span class="w">Your library</span><span class="s">Library</span>';   /* the short word on a phone, where the header has no room */
+      else el.textContent = on ? 'Your library' : 'Log in';
+      el.setAttribute('href', on ? '/library' : link('login.html'));
+    });
+    root.classList.toggle('coap-in', !!on);
+  }
+  function whoLive() {
+    if (!LIVE) return;
+    d.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a[href="/logout"]')) inSet(false); });
+    if (area === 'member') { inSet(true); return; }   /* a member page only shows to someone who's logged in */
+    if (page === 'login') { inSet(false); return; }   /* and Kajabi shows the login page only to someone who isn't */
+    var known = null; try { known = localStorage.getItem(IN_KEY); } catch (e) {}
+    if (known === '1') inLinks(true);
+    if (!window.fetch) return;
+    var ask = function (method) { return fetch('/library', { method: method, credentials: 'same-origin', redirect: 'manual', cache: 'no-store' }); };
+    var read = function (r) { return r.type === 'opaqueredirect' || (r.status >= 300 && r.status < 400) ? false : r.ok ? true : null; };
+    ask('HEAD').then(function (r) { var on = read(r); return on === null ? ask('GET').then(read) : on; })
+      .then(function (on) { if (on === null) return; inSet(on); inLinks(on); })
+      .catch(function () {});
+  }
   /* Guide shelves. <div data-guides="shelf"> draws all six as books; <div data-guides="pick" data-topic="panning"> draws the one guide that fits. */
   function book(g, member) {
     var own = member && OWNED[g.key];

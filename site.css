@@ -351,6 +351,10 @@ a:hover > .go::after,a:hover .go::after{transform:translateX(4px)}
 .hdr .btn{min-height:46px;padding:10px 20px;font-size:16px;box-shadow:none}
 .hdr .login{display:inline-flex;align-items:center;min-height:46px;padding:8px 14px;border-radius:999px;text-decoration:none;font-weight:700;font-size:16.5px;color:var(--ink)}
 .hdr .login:hover{background:rgba(17,20,27,.06)}
+.hdr .login{white-space:nowrap}
+.hdr .login .s{display:none}
+@media(max-width:520px){.hdr .login .w{display:none}.hdr .login .s{display:inline}}
+@media(max-width:340px){.hdr .login{padding-inline:6px}}
 .hdr .wk{display:inline-flex}                         /* cohort only: "My Academy" pill */
 .hdr .wk small{display:none;font-weight:700;opacity:.75;font-size:14.5px}
 .hdr details{position:relative}
