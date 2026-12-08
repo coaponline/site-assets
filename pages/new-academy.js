@@ -235,3 +235,12 @@
   })();
   document.querySelectorAll('.cmp input').forEach(function(r){r.addEventListener('input',function(){var c=r.parentNode;c.dataset.done=1;c.style.setProperty('--p',r.value+'%');});});
 })();
+
+/* live only: someone who's logged in sees "Your library" where "Log in" sits (the same check as whoLive in site.js, 8 Dec 2026) */
+(function(){
+  if(!/(^|\.)coaponline\.com$/.test(location.hostname)||!window.fetch){return;}
+  var a=document.querySelectorAll('a.login');if(!a.length){return;}
+  function set(on){a.forEach(function(el){el.textContent=on?'Your library':'Log in';el.setAttribute('href',on?'/library':'/login');el.style.whiteSpace='nowrap';});try{if(on){localStorage.setItem('coap-in','1');}else{localStorage.removeItem('coap-in');}}catch(e){}}
+  try{if(localStorage.getItem('coap-in')==='1'){set(true);}}catch(e){}
+  fetch('/library',{method:'HEAD',credentials:'same-origin',redirect:'manual',cache:'no-store'}).then(function(r){if(r.type==='opaqueredirect'){set(false);}else if(r.ok){set(true);}}).catch(function(){});
+})();
