@@ -316,6 +316,9 @@ a:hover > .go::after,a:hover .go::after{transform:translateX(4px)}
 .logos img.clifton{filter:none;opacity:1;height:28px}
 .logos img.caj{height:34px}
 .logos a{display:block}
+.logos .logos-cc{flex-basis:100%;margin:0 auto;max-width:640px;text-align:center;font-size:16px;line-height:1.5;color:var(--text)}
+.logos .logos-cc a{display:inline;color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}
+.logos .logos-cc small{display:block;margin-top:4px;font-size:14.5px;color:var(--soft)}
 @media(min-width:760px){.logos span{flex-basis:auto}}
 
 /* ---------- 10. forms ---------- */

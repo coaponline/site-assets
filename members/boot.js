@@ -656,6 +656,16 @@
     return '<a class="bl-c" href="/blog/' + esc(p.s) + '"><figure' + (p.i ? '' : ' data-thumb="' + esc(p.s) + '"') + '>' + (p.i ? '<img src="' + esc(p.i) + '" alt="" loading="lazy">' : '<span class="bl-nt"><b>' + esc(p.k) + '</b></span>') + '</figure>' +
       '<span class="pad"><span class="k' + (p.g === 'trip' ? ' trip' : '') + '">' + esc(p.k) + '</span><b>' + esc(p.t) + '</b><p>' + esc(p.x) + '</p><small>' + esc(p.d) + '</small></span></a>';
   }
+  /* Clifton Cameras, our retail partner: on every article (the partnership agreement asks for it). No discount figures on a public page.
+     The link is COAP's Awin tracking link; clickref says which placement sent the click. Keep the "Affiliate link" line with it. */
+  var CLIFTON = 'https://www.awin1.com/cread.php?awinmid=25687&awinaffid=2987585&clickref=blog';
+  function blogClifton() {
+    return '<aside class="bp-clifton" aria-label="Our retail partner, Clifton Cameras"><img src="' + CDN + 'assets/logo-clifton.png" alt="Clifton Cameras" width="600" height="107" loading="lazy">' +
+      '<div><b>Member prices on kit</b>' +
+      '<p>COAP Online members get discounts on cameras, lenses and accessories through our retail partner, Clifton Cameras. T&amp;Cs apply per brand.</p>' +
+      '<a class="btn dark sm" href="' + esc(CLIFTON) + '" target="_blank" rel="sponsored noopener">Visit Clifton Cameras</a>' +
+      '<small>Affiliate link. We earn commission if you buy through it.</small></div></aside>';
+  }
   /* the free guide, in place of Kajabi's old opt-in form: one card that leads to the sign-up on the home page */
   function blogGuide() {
     return '<div class="bp-guide bl-free"><img src="' + CDN + 'assets/guides/perfect-props.jpg" alt="The cover of the Perfect Props field guide" loading="lazy">' +
@@ -741,6 +751,7 @@
       '<p class="bp-meta">' + (date ? '<span>' + esc(longDate(date)) + '</span>' : '') + '<span>' + mins + ' minute read</span></p>' +
       '<figure class="bp-hero" hidden></figure></div>' +
       '<div class="bp-cols"><nav class="bp-toc" aria-label="In this article" hidden><h2>In this article</h2><ol></ol></nav><article class="bp-body"></article></div>' +
+      blogClifton() +
       '<div class="bp-next" hidden><h2 class="caps">Keep reading</h2><div class="bl-grid" id="bp-more"></div></div>' +
       blogGuide() + '</div></section>';
   }

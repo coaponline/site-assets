@@ -307,11 +307,15 @@
       /* Admins and ambassadors only. In Kajabi: shown to people Kajabi lets create community events. */
       (view === 'admin' ? row('learn.html#new-event', 'calendar', 'A new event', 'A live workshop, a meet-up or anything with a date') : '') + '</div>';
   }
+  /* COAP's Awin tracking link to Clifton Cameras (our retail partner). clickref, added where it's used, says which placement sent the click. */
+  var CLIFTON = 'https://www.awin1.com/cread.php?awinmid=25687&awinaffid=2987585&clickref=';
   function logosHTML() {
     return '<div class="wrap"><span>Working with</span>' +
       '<a href="' + link('partners.html#kolab') + '" aria-label="Kōlab, on the partners page"><img src="' + asset('logo-kolab.png') + '" alt="Kōlab" height="26"></a>' +
-      '<a href="' + link('partners.html#clifton') + '" aria-label="Clifton Cameras, on the partners page"><img class="clifton" src="' + asset('logo-clifton.png') + '" alt="Clifton Cameras" height="28"></a>' +
-      '<a href="' + link('partners.html#caj') + '" aria-label="Combat Aircraft Journal, on the partners page"><img class="caj" src="' + asset('logo-caj.png') + '" alt="Combat Aircraft Journal" height="34"></a></div>';
+      '<a href="' + CLIFTON.replace(/&/g, '&amp;') + (page === 'home' ? 'home' : 'logo') + '" target="_blank" rel="sponsored noopener" aria-label="Clifton Cameras, our retail partner (affiliate link, opens in a new tab)"><img class="clifton" src="' + asset('logo-clifton.png') + '" alt="Clifton Cameras" height="28"></a>' +
+      '<a href="' + link('partners.html#caj') + '" aria-label="Combat Aircraft Journal, on the partners page"><img class="caj" src="' + asset('logo-caj.png') + '" alt="Combat Aircraft Journal" height="34"></a>' +
+      /* the blog carries its own Clifton block, so the line is left off there. No discount figures on a public page. */
+      (page === 'blog' ? '' : '<p class="logos-cc">COAP Online members get discounts on cameras, lenses and accessories through our retail partner, <a href="' + CLIFTON.replace(/&/g, '&amp;') + (page === 'home' ? 'home' : 'line') + '" target="_blank" rel="sponsored noopener">Clifton Cameras</a>. <small>T&amp;Cs apply per brand. Affiliate link: we earn commission if you buy through it.</small></p>') + '</div>';
   }
   function footerHTML() {
     var L = function (label, href) { return held(href) ? '' : '<li><a href="' + link(href) + '">' + label + '</a></li>'; };
@@ -1251,6 +1255,7 @@
        Added at the moment of the click (and middle-click), so links in Kajabi's own feed get it too. Existing utm_ values are kept. */
     function tag(a) {
       if (!a || !/^https?:$/.test(a.protocol) || a.host === location.host || /(^|\.)(coaponline\.com|kajabi\.com|mykajabi\.com)$/.test(a.hostname)) return;
+      if (/(^|\.)awin1\.com$/.test(a.hostname)) return;   /* affiliate tracking links go out exactly as Awin issued them */
       if (/[?&]utm_source=/.test(a.search)) return;
       var q = 'utm_source=coaponline&utm_medium=member_site&utm_campaign=' + encodeURIComponent(page || 'site') +
         '&utm_content=' + encodeURIComponent(((a.getAttribute('data-track') || (a.querySelector('h3') || a.querySelector('h4') || a).textContent || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'link').slice(0, 40));

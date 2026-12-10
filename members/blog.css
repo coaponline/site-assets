@@ -103,3 +103,11 @@ html.coap-nl body.coap-nl-on{overflow:auto!important;position:static!important}
 #coap-main > .sec:first-child{padding-top:clamp(14px,2.4vw,30px)}
 .bp-top{padding-top:0}
 .bl-hero{padding-top:clamp(14px,2.4vw,28px)}
+/* Clifton Cameras, under every article */
+.bp-clifton{display:grid;gap:18px;align-items:center;max-width:760px;margin:44px 0 0;padding:24px 22px;border-radius:var(--r-l);background:var(--white);color:var(--text)}
+.bp-clifton img{width:190px;height:auto}
+.bp-clifton b{display:block;font-family:var(--cond);font-weight:800;text-transform:uppercase;font-size:34px;line-height:1;color:var(--ink);margin:0 0 8px}
+.bp-clifton p{margin:0 0 14px;font-size:17px;line-height:1.5}
+.bp-clifton .btn{text-decoration:none}
+.bp-clifton small{display:block;margin:12px 0 0;font-size:14.5px;line-height:1.4;color:var(--soft)}
+@media(min-width:620px){.bp-clifton{grid-template-columns:190px 1fr;gap:32px;padding:28px 30px}}
