@@ -1,0 +1,35 @@
+name: Check the published files
+
+# GitHub Pages has published this site with some files empty (13 Dec 2026), which left every page unstyled.
+# After each publish, and four times a day, this compares what is being served with the repository
+# and asks for a fresh publish when a file is wrong.
+on:
+  page_build:
+  workflow_dispatch:
+    inputs:
+      rebuild:
+        description: Ask for a fresh publish even when every file is right (to test the permission)
+        type: boolean
+        default: false
+  schedule:
+    - cron: '17 */6 * * *'
+
+permissions:
+  contents: read
+  pages: write
+
+concurrency:
+  group: pages-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare what is published with the repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORCE_REBUILD: ${{ inputs.rebuild }}
+        run: python3 .github/pages-check.py
