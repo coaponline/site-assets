@@ -26,9 +26,9 @@
 
 ;
 
-__coapCountdown(Date.UTC(2027,0,12,19,0,0));
+__coapCountdown(Date.UTC(2027,0,11,19,0,0));
 __coapCurrency({GBP:{rp:'\u00a337',co:{rp:'rjMwWydM'}},USD:{rp:'$49',co:{rp:'oE4tuR29'}},EUR:{rp:'\u20ac44',co:{rp:'4mpJu2Gp'}}});
-(function(){var N=[['20270112','Day one: Shoot it'],['20270113','Day two: Edit it'],['20270114','Day three: Show it']];
+(function(){var N=[['20270111','Day one: Shoot it'],['20270112','Day two: Edit it'],['20270113','Day three: Show it']];
   var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//COAP Online//Workshop//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
   N.forEach(function(n,i){L.push('BEGIN:VEVENT','UID:coap-ws-jan27-'+i+'@coaponline.com','DTSTAMP:20261216T000000Z','DTSTART:'+n[0]+'T190000Z','DTEND:'+n[0]+'T203000Z',
     'SUMMARY:Aviation Photography Workshop. '+n[1],'LOCATION:Live on Zoom','DESCRIPTION:7pm UK\\, 90 minutes. Your Zoom link is in your confirmation email.',

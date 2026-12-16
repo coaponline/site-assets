@@ -2,10 +2,10 @@
 (function(){
   'use strict';
   /* ---- the three nights. January is GMT, so 7pm UK is 19:00 UTC. ---- */
-  var START=Date.UTC(2027,0,12,19,0,0);
+  var START=Date.UTC(2027,0,11,19,0,0);
   var ZOOM_URL='';            /* [CONFIRM] paste the Zoom link here so the calendar entries carry it */
   var TITLE='The Free 3-Day Aviation Photography Workshop';
-  var NIGHTS=[['20270112','Day one: Shoot it'],['20270113','Day two: Edit it'],['20270114','Day three: Show it']];
+  var NIGHTS=[['20270111','Day one: Shoot it'],['20270112','Day two: Edit it'],['20270113','Day three: Show it']];
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function $all(s,r){return [].slice.call((r||document).querySelectorAll(s));}
 
@@ -82,7 +82,7 @@
       var h=document.createElement('h3');h.innerHTML='<i>&#10003;</i>';h.appendChild(document.createTextNode("You're in"+(name?', '+name:'')+'.'));
       var p=document.createElement('p');p.textContent='Your Zoom link is on its way to your inbox. Add all three evenings to your diary now, while you’re here.';
       var cal=calSrc.cloneNode(true);
-      var t=document.createElement('p');t.className='task';t.innerHTML='<b>See you on Tuesday</b> at 7pm UK. Look out for our emails before then.';
+      var t=document.createElement('p');t.className='task';t.innerHTML='<b>See you on Monday</b> at 7pm UK. Look out for our emails before then.';
       box.appendChild(h);box.appendChild(p);box.appendChild(cal);box.appendChild(t);
       slot.innerHTML='';slot.appendChild(box);if(!slot.id){slot.id=card.closest('.final')?'signup2':'signup';}
     });
