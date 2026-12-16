@@ -63,7 +63,7 @@
      Member pages are mocked for the week of Mon 8 February 2027. All figures are examples to confirm. */
   var FACTS = {
     'members': '570',
-    'workshop.dates': 'Tue 12 to Thu 14 January 2027',
+    'workshop.dates': 'Mon 11 to Wed 13 January 2027',
     'workshop.time': '7pm UK',
     'cohort.name': 'Cohort 3',
     'cohort.start': 'Mon 1 February 2027',
@@ -933,7 +933,7 @@
     { k: 'Page', a: 'm', i: 'tag', t: 'Discussion', s: 'Questions, kit and meet-ups, in The Merge', h: 'home.html#discussion', w: 'gear tech camera lens' },
     /* pages, logged out */
     { k: 'Page', a: 'p', i: 'flag', t: 'The Academy', s: 'Cohort 3 starts Mon 1 February 2027', h: 'academy.html', w: '90 day course join price cohort feedback' },
-    { k: 'Page', a: 'p', i: 'video', t: 'Free workshop', s: 'Three evenings, Tue 12 to Thu 14 January', h: 'workshop-optin.html', w: 'zoom free live register seat' },
+    { k: 'Page', a: 'p', i: 'video', t: 'Free workshop', s: 'Three evenings, Mon 11 to Wed 13 January', h: 'workshop-optin.html', w: 'zoom free live register seat' },
     { k: 'Page', a: 'p', i: 'play', t: 'Learning', s: 'Inside the library, with the trailer', h: 'learning.html', w: 'videos tutorials courses library' },
     { k: 'Page', a: 'p', i: 'people', t: 'The Merge', s: 'The members\' community, from the outside', h: 'community-preview.html', w: 'community members challenge feedback gallery photos' },
     { k: 'Page', a: 'p', i: 'trophy', t: 'High Roller competition', s: 'Scored by guest judges', h: 'community-preview.html#high-roller', w: 'contest prize enter combat aircraft journal' },
@@ -969,7 +969,7 @@
     { k: 'Live', a: 'm', i: 'video', t: 'Replays', s: 'Every live workshop, up the next day', h: 'learn.html#replays', w: 'recording missed watch again replay' },
     { k: 'Live', a: 'm', i: 'trophy', t: 'Challenge and High Roller close', s: 'Sun 28 Feb, midnight UK', h: 'shots.html#challenge', w: 'deadline closes closing date' },
     { k: 'Live', a: 'm', i: 'flag', t: 'Academy live evenings', s: 'Eight evenings across the 12 weeks', h: 'learn.html#live', w: 'cohort zoom evening graduation' },
-    { k: 'Live', a: 'p', i: 'video', t: 'Free workshop', s: 'Tue 12 to Thu 14 January 2027, 7pm UK', h: 'workshop-optin.html', w: 'zoom live evenings january' },
+    { k: 'Live', a: 'p', i: 'video', t: 'Free workshop', s: 'Mon 11 to Wed 13 January 2027, 7pm UK', h: 'workshop-optin.html', w: 'zoom live evenings january' },
     { k: 'Live', a: 'p', i: 'flag', t: 'Cohort 3 starts', s: 'Mon 1 February 2027, 50 places', h: 'academy.html', w: 'academy start date' },
     /* help answers */
     { k: 'Help', a: 'm', i: 'help', t: 'Where do I add my shot?', s: 'On Challenge. The cohort posts the weekly brief on My Academy.', h: 'account.html#help', w: 'upload post photo kolab submit enter' },
