@@ -974,6 +974,7 @@
   function kajabiStyles(on) {
     $$('link[rel~="stylesheet"], style').forEach(function (s) {
       if (s.hasAttribute('data-coap') || s.id === 'coap-nl-cloak' || s.id === 'coap-nl-cloak0') return;
+      if (s.closest && s.closest('[data-kjb-slot="audio"]')) return;   /* the podcast player's own styles (Kajabi's and Wistia's) travel with it: without them it has dark text and bare buttons */
       if (s.sheet) try { s.sheet.disabled = !on; } catch (e) {}
       s.disabled = !on;
     });
