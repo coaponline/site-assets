@@ -366,6 +366,7 @@
       return h;
     }
     if (parts.video) h += '<div class="el-ph ls-video kv" id="lesson" data-kjb-slot="video"></div>';
+    else if (parts.audio) h += '<div class="ls-audio" id="lesson" data-kjb-slot="audio"></div>';
     h += '<div class="ls-head"><h1 class="caps">' + esc(title) + '</h1><div class="row">' +
       '<div class="person"><div><b>' + esc(group ? nm(group.title) : '') + '</b><span>' + esc([dur ? dur.replace(/^(\d+) minutes?$/, '$1 min') + '.' : '', where].join(' ').trim()) + '</span></div></div>' +
       '<span data-kjb-slot="done"></span></div></div>';
@@ -890,6 +891,7 @@
     /* Kajabi's working parts, collected before anything moves */
     var parts = {
       video: $('.main-content-video'),
+      audio: $('.main-content-audio'),   /* a podcast episode: Kajabi's audio player sits in its own block, not the video one */
       body: $('.post-body .main-content-container'),
       done: $('a.post-actions-complete'),
       downloads: $$('a.downloads-link'),
@@ -925,6 +927,7 @@
     function slot(n) { return main.querySelector('[data-kjb-slot="' + n + '"]'); }
     if (kind === 'lesson') {
       if (parts.video && slot('video')) slot('video').appendChild(parts.video);
+      if (parts.audio && slot('audio')) slot('audio').appendChild(parts.audio);
       if (parts.body && slot('body')) {
         [].slice.call(parts.body.childNodes).forEach(function (n) {
           if (n.nodeType === 1 && (n.matches('h1.post-body-title') || (n.tagName === 'HR' && !n.nextElementSibling))) return;
