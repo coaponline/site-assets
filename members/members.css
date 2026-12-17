@@ -20,6 +20,13 @@ body.coap-nl-on{margin:0;background:var(--paper)}
 .ls-video .kjb-video-responsive > *,.ls-video .kjb-video-responsive iframe,.ls-video .kjb-video-responsive .wistia_embed{position:absolute!important;inset:0;width:100%!important;height:100%!important;border:0}
 .ls-video audio{display:block;width:100%}
 
+/* audio: Kajabi's podcast player (cover, title, play bar), in the same rounded frame. The cover is shown whole, not cut to a square */
+.ls-audio{border-radius:var(--r-l);overflow:hidden;box-shadow:var(--sh)}
+.ls-audio .audio-wrapper{display:flex;align-items:center;gap:10px;padding:20px!important}
+.ls-audio .audio-thumbnail{position:static;transform:none;flex:none;border:0;border-radius:8px;overflow:hidden;line-height:0}
+.ls-audio .audio-thumbnail img{width:auto!important;height:140px!important;max-width:250px;object-fit:contain!important}
+.ls-audio .audio-player-wrapper{position:static;transform:none;flex:1;min-width:0;margin:0!important;max-width:none!important;width:auto}
+
 /* Complete: Kajabi's own link, drawn as the mock's button */
 a.ls-done{display:inline-flex;align-items:center;gap:8px;text-decoration:none;white-space:nowrap}
 a.ls-done i{display:none}
