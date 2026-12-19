@@ -425,11 +425,15 @@
   });
 
   /* The header's button follows the offer: the workshop page while it's booking, otherwise the free guide on the home page. */
-  function cta() { return OFFERS[offerKey()].kind === 'guide' ? { key: 'free-guide', label: 'Free guide', href: 'index.html#top-form' } : PUBLIC_CTA; }
+  function cta() { if (page === 'workshop') return { key: 'workshop', label: 'Get my free access', href: '#signup' };   /* on the opt-in itself the button goes to its own form */
+    return OFFERS[offerKey()].kind === 'guide' ? { key: 'free-guide', label: 'Free guide', href: 'index.html#top-form' } : PUBLIC_CTA; }
   function render() {
     var member = view !== 'out';
     var hdr = slot('[data-site-header]', 'header', 'hdr', 'first');
     hdr.setAttribute('data-site-header', ''); hdr.innerHTML = headerHTML();
+    /* <body data-chrome="header">: a page with its own design (the workshop opt-in) takes the site header and its login check only,
+       and keeps its own footer, logos and phone bar (Tom, 19 Dec 2026). */
+    if (body.getAttribute('data-chrome') === 'header') return;
     /* LIVE SOON: an announcement bar under the header, in the hours before a live evening. The tag counts down ("Live in 1 hr 14 min", then "Live now"), so it's right in every time zone. It scrolls away with the page.
        In Kajabi the script checks today's date against the next event. Closing it hides it until the next visit.
        Live mode shows it only when COAP_SITE.annc is set: the mock's example evening never shows on the real site. */
