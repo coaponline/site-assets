@@ -2,7 +2,7 @@
    carries the draft addresses until each page is rebuilt and pushed (kajabi-build/build.py, LIVE_SLUGS), so links are corrected here.
    Workshop, community and partners are still drafts and keep their /new- addresses. Safe to delete once every page is rebuilt. */
 (function () {
-  var M = { '/new-home': '/', '/new-academy': '/academy', '/new-lessons': '/learning', '/new-about': '/about-us', '/new-guides': '/guides', '/new-free-guide': '/free-guide' };
+  var M = { '/new-home': '/', '/new-academy': '/academy', '/new-lessons': '/learning', '/new-about': '/about-us', '/new-guides': '/guides', '/new-free-guide': '/free-guide', '/new-workshop': '/workshop' };
   function fix(h) {
     var m = /^(?:https?:\/\/www\.coaponline\.com)?(\/new-[a-z-]+)([?#].*)?$/.exec(h || '');
     if (!m || !M[m[1]]) return h;
@@ -115,7 +115,7 @@
   var PUBLIC_CTA = { key: 'workshop', label: 'Free workshop', href: 'workshop-optin.html' };
   /* HELD FOR LAUNCH (Tom, 30 Nov 2026): these public pages stay drafts on Kajabi, so the live header and footer don't link to them.
      Take a page out of this list when it is published and its links come back. */
-  var HELD = LIVE ? ['workshop-optin.html', 'community-preview.html', 'partners.html'] : [];
+  var HELD = LIVE ? ['community-preview.html', 'partners.html'] : [];
   function held(href) { return HELD.indexOf(String(href).split('#')[0]) > -1; }
   if (HELD.length) PUBLIC_NAV = PUBLIC_NAV.filter(function (it) { return !held(it.href); });
   var MEMBER_NAV = [
@@ -376,15 +376,15 @@
      the PDF straight away, then two days later Own The Pan at £7, then the next workshop when it's announced. */
   var OFFERS = {
     workshop: { kind: 'workshop', tag: 'Free, live on Zoom', title: 'Three free evenings with Rich and Tom',
-      line: FACTS['workshop.dates'] + ' at ' + FACTS['workshop.time'] + '. Bring one shot and finish it with us.',
-      days: [['Tue', '12', 'Shoot it'], ['Wed', '13', 'Edit it'], ['Thu', '14', 'Show it']],
+      line: FACTS['workshop.dates'] + ' at ' + FACTS['workshop.time'] + '. Shoot it, edit it, show it, with free replays.',
+      days: [['Mon', '11', 'Shoot it'], ['Tue', '12', 'Edit it'], ['Wed', '13', 'Show it']],
       img: 'g2.webp', btn: 'Save my free seat', href: 'workshop-optin.html', form: 'workshop', done: 'You\'re in. Check your inbox for the joining details.', note: 'Free, and every evening is recorded.' },
     props: { kind: 'guide', tag: 'Free field guide', title: 'Perfect Props', key: 'free-props',
       line: 'Full-disc shutter speeds for over 30 aircraft, from Chinooks to Spitfires.',
       cover: 'guides/perfect-props.jpg', page: 'guides/pages/props-3-peek.jpg', img: 'g2.webp', btn: 'Send me the guide', form: 'free-props', done: 'Check your inbox. The guide is on its way.',
       note: 'Seven pages, straight to your inbox.' }
   };
-  var OFFER_NOW = 'props';   /* 12 Nov 2026: the January workshop's sign-ups aren't open yet */
+  var OFFER_NOW = 'workshop';   /* 19 Dec 2026: January workshop sign-ups open. Back to 'props' after Wed 13 Jan */
   var OKEY = 'coap-offer-2';
   function offerKey() { var k = null, m = location.search.match(/[?&]offer=([a-z-]+)/); if (m && OFFERS[m[1]]) { try { localStorage.setItem(OKEY, m[1]); } catch (e) {} return m[1]; } if (LIVE) return OFFERS[CFG.offer] ? CFG.offer : OFFER_NOW; try { k = localStorage.getItem(OKEY); } catch (e) {} return OFFERS[k] ? k : OFFER_NOW; }
   function offerForm(o, cls) {
