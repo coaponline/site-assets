@@ -18,7 +18,7 @@
     if(!saved){var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
       if(tz.indexOf('America/')===0){saved='USD';}else if(tz.indexOf('Europe/')===0){saved=tz==='Europe/London'?'GBP':'EUR';}}
     set(saved||'GBP');};
-  var els=[].slice.call(document.querySelectorAll('.step,.day,.offer,.vid,.head'));
+  var els=[].slice.call(document.querySelectorAll('.step,.day,.copy,.head,.vs'));
   if('IntersectionObserver' in window){els.forEach(function(e){e.classList.add('reveal');});
     var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.12});
     els.forEach(function(e){io.observe(e);});}
