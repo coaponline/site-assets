@@ -39,8 +39,9 @@ img{max-width:100%;display:block}a{color:inherit}p{margin:0}h1,h2,h3{margin:0;co
 .stage{position:relative;display:grid;place-items:center;padding-top:0}
 .hang{position:relative;width:min(400px,88vw);display:grid;justify-items:center;transform-origin:50% 0;animation:sway 7s ease-in-out infinite}
 @keyframes sway{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(1.5deg)}}
-.lan{position:relative;z-index:2;display:block;width:100%;height:auto;margin-top:-40px;overflow:visible}
-.holder{position:relative;z-index:1;width:min(360px,80vw);margin-top:-52px;padding:34px 12px 12px;border-radius:24px;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 40%,rgba(255,255,255,.1));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28),inset 0 1px 0 rgba(255,255,255,.5),0 60px 90px -30px rgba(0,0,0,.85);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.lan{position:relative;z-index:1;display:block;width:100%;height:auto;margin-top:-40px;overflow:visible}
+.holder{position:relative;z-index:2;width:min(360px,80vw);margin-top:-52px;padding:34px 12px 12px;border-radius:24px;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 40%,rgba(255,255,255,.1));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28),inset 0 1px 0 rgba(255,255,255,.5),0 60px 90px -30px rgba(0,0,0,.85);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.hk{position:absolute;z-index:3;top:-48px;left:50%;width:80px;height:100px;transform:translateX(-50%);overflow:visible;filter:drop-shadow(0 4px 4px rgba(0,0,0,.45))}
 .hole{position:absolute;top:12px;left:50%;width:70px;height:12px;transform:translateX(-50%);border-radius:10px;background:#07090d;box-shadow:inset 0 2px 3px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.25)}
 .sheen{position:absolute;inset:0;border-radius:24px;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.22) 42%,rgba(255,255,255,0) 52%),linear-gradient(115deg,rgba(255,255,255,0) 60%,rgba(255,255,255,.08) 66%,rgba(255,255,255,0) 72%)}
 .card{position:relative;width:100%;border-radius:14px;overflow:hidden;background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.25)}
