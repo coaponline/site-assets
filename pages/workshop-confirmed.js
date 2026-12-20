@@ -3,7 +3,7 @@
   function pad(n){return (n>9?'':'0')+n;}
   window.__coapCountdown=function(end,root){
     function tick(){var t=Math.floor(Math.max(0,end-Date.now())/1000),m=Math.floor(t/60);
-      (root||document).querySelectorAll('[data-cd]').forEach(function(c){
+      document.querySelectorAll(root?'[data-cd="'+root+'"]':'[data-cd=""]').forEach(function(c){
         c.querySelector('.d').textContent=pad(Math.floor(m/1440));c.querySelector('.h').textContent=pad(Math.floor((m%1440)/60));
         c.querySelector('.m').textContent=pad(m%60);var s=c.querySelector('.s');if(s){s.textContent=pad(t%60);}});}
     tick();setInterval(tick,1000);};
@@ -27,6 +27,11 @@
 ;
 
 __coapCountdown(Date.UTC(2027,0,11,19,0,0));
+__coapCountdown(Date.UTC(2027,0,17,23,59,0),'rp');
+(function(){var bar=document.querySelector('[data-rpbar]'),hero=document.querySelector('.hero'),pass=document.getElementById('pass'),end=document.querySelector('.rp-end');if(!bar||!('IntersectionObserver' in window)){return;}
+  var seen={};function upd(){bar.classList.toggle('off',!!(seen.hero||seen.pass||seen.end));}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){seen[e.target===hero?'hero':e.target===pass?'pass':'end']=e.isIntersecting;});upd();},{threshold:0});
+  [hero,pass,end].forEach(function(el){if(el){io.observe(el);}});})();
 __coapCurrency({GBP:{rp:'\u00a337',co:{rp:'rjMwWydM'}},USD:{rp:'$49',co:{rp:'oE4tuR29'}},EUR:{rp:'\u20ac44',co:{rp:'4mpJu2Gp'}}});
 (function(){var N=[['20270111','Day one: Shoot it'],['20270112','Day two: Edit it'],['20270113','Day three: Show it']];
   var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//COAP Online//Workshop//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
